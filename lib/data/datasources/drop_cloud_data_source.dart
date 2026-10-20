@@ -4,6 +4,8 @@ import '../models/memory_drop_model.dart';
 abstract class DropCloudDataSource {
   Future<List<MemoryDropModel>> getDrops(String uid);
 
+  Future<void> ensureOnline(String uid);
+
   Future<MemoryDropModel> createDrop({
     required String uid,
     required String title,

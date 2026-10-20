@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_core/firebase_core.dart';
 
 import '../../domain/entities/memory_drop.dart';
@@ -7,24 +9,31 @@ import '../local/drop_local_data_source.dart';
 import '../models/memory_drop_model.dart';
 
 class DropRepositoryImpl implements DropRepository {
-  DropRepositoryImpl(this.remoteDataSource, this.localDataSource);
+  DropRepositoryImpl(
+    this.remoteDataSource,
+    this.localDataSource, {
+    this.remoteTimeout = const Duration(seconds: 8),
+  });
 
   final DropCloudDataSource remoteDataSource;
   final DropLocalDataSource localDataSource;
+  final Duration remoteTimeout;
 
   @override
   Future<List<MemoryDrop>> getDrops({required String uid}) async {
     try {
-      final remote = await remoteDataSource.getDrops(uid);
+      final remote = await remoteDataSource
+          .getDrops(uid)
+          .timeout(remoteTimeout);
       final synced = await _syncPendingFavorites(uid, remote);
       await localDataSource.saveDrops(uid, synced);
       return synced.map((model) => model.toEntity()).toList();
     } catch (error) {
       if (!_isOfflineError(error) || !localDataSource.hasCache(uid)) rethrow;
-      return localDataSource
-          .getCachedDrops(uid)
-          .map((model) => model.toEntity())
-          .toList();
+      return _overlayPendingFavorites(
+        localDataSource.getCachedDrops(uid),
+        localDataSource.getPendingFavorites(uid),
+      ).map((model) => model.toEntity()).toList();
     }
   }
 
@@ -35,6 +44,7 @@ class DropRepositoryImpl implements DropRepository {
     required String message,
     required String location,
   }) async {
+    await remoteDataSource.ensureOnline(uid).timeout(remoteTimeout);
     final model = await remoteDataSource.createDrop(
       uid: uid,
       title: title,
@@ -52,20 +62,10 @@ class DropRepositoryImpl implements DropRepository {
     required MemoryDrop drop,
     required bool isFavorite,
   }) async {
-    try {
-      await remoteDataSource.updateFavorite(
-        uid: uid,
-        id: drop.id,
-        isFavorite: isFavorite,
-      );
-      await localDataSource.removePendingFavorite(uid, drop.id);
-    } catch (error) {
-      if (!_isOfflineError(error)) rethrow;
-      await localDataSource.queueFavorite(uid, drop.id, isFavorite);
-    }
-
     final updatedDrop = drop.copyWith(isFavorite: isFavorite);
+    final previousPending = localDataSource.getPendingFavorites(uid);
     final cached = localDataSource.getCachedDrops(uid);
+    await localDataSource.queueFavorite(uid, drop.id, isFavorite);
     await localDataSource.saveDrops(
       uid,
       cached.map((model) {
@@ -74,6 +74,39 @@ class DropRepositoryImpl implements DropRepository {
             : model;
       }).toList(),
     );
+
+    try {
+      await remoteDataSource
+          .updateFavorite(uid: uid, id: drop.id, isFavorite: isFavorite)
+          .timeout(remoteTimeout);
+    } catch (error) {
+      if (_isOfflineError(error)) return updatedDrop;
+      if (localDataSource.getPendingFavorites(uid)[drop.id] == isFavorite) {
+        if (previousPending.containsKey(drop.id)) {
+          await localDataSource.queueFavorite(
+            uid,
+            drop.id,
+            previousPending[drop.id]!,
+          );
+        } else {
+          await localDataSource.removePendingFavorite(uid, drop.id);
+        }
+        final currentCache = localDataSource.getCachedDrops(uid);
+        await localDataSource.saveDrops(
+          uid,
+          currentCache.map((model) {
+            return model.id == drop.id
+                ? MemoryDropModel.fromEntity(drop)
+                : model;
+          }).toList(),
+        );
+      }
+      rethrow;
+    }
+
+    if (localDataSource.getPendingFavorites(uid)[drop.id] == isFavorite) {
+      await localDataSource.removePendingFavorite(uid, drop.id);
+    }
     return updatedDrop;
   }
 
@@ -85,23 +118,39 @@ class DropRepositoryImpl implements DropRepository {
     if (pending.isEmpty) return remote;
 
     for (final entry in pending.entries) {
-      if (!remote.any((drop) => drop.id == entry.key)) {
-        await localDataSource.removePendingFavorite(uid, entry.key);
+      final remoteIndex = remote.indexWhere((drop) => drop.id == entry.key);
+      if (remoteIndex < 0 ||
+          (remote[remoteIndex].isFavorite ?? false) == entry.value) {
+        if (localDataSource.getPendingFavorites(uid)[entry.key] ==
+            entry.value) {
+          await localDataSource.removePendingFavorite(uid, entry.key);
+        }
         continue;
       }
       try {
-        await remoteDataSource.updateFavorite(
-          uid: uid,
-          id: entry.key,
-          isFavorite: entry.value,
-        );
-        await localDataSource.removePendingFavorite(uid, entry.key);
+        await remoteDataSource
+            .updateFavorite(uid: uid, id: entry.key, isFavorite: entry.value)
+            .timeout(remoteTimeout);
+        if (localDataSource.getPendingFavorites(uid)[entry.key] ==
+            entry.value) {
+          await localDataSource.removePendingFavorite(uid, entry.key);
+        }
       } catch (error) {
         if (!_isOfflineError(error)) rethrow;
       }
     }
 
-    return remote.map((model) {
+    return _overlayPendingFavorites(remote, {
+      ...pending,
+      ...localDataSource.getPendingFavorites(uid),
+    });
+  }
+
+  List<MemoryDropModel> _overlayPendingFavorites(
+    List<MemoryDropModel> drops,
+    Map<String, bool> pending,
+  ) {
+    return drops.map((model) {
       final favorite = pending[model.id];
       return favorite == null ? model : _withFavorite(model, favorite);
     }).toList();
@@ -119,10 +168,11 @@ class DropRepositoryImpl implements DropRepository {
       );
 
   bool _isOfflineError(Object error) =>
-      error is FirebaseException &&
-      const {
-        'unavailable',
-        'deadline-exceeded',
-        'network-request-failed',
-      }.contains(error.code);
+      error is TimeoutException ||
+      (error is FirebaseException &&
+          const {
+            'unavailable',
+            'deadline-exceeded',
+            'network-request-failed',
+          }.contains(error.code));
 }

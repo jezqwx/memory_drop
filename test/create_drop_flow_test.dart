@@ -67,6 +67,23 @@ void main() {
       await tester.ensureVisible(
         find.widgetWithText(FilledButton, 'Создать воспоминание'),
       );
+      cloud.readError = FirebaseException(
+        plugin: 'cloud_firestore',
+        code: 'unavailable',
+        message: 'RAW OFFLINE ERROR',
+      );
+      await tester.tap(
+        find.widgetWithText(FilledButton, 'Создать воспоминание'),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('Не удалось сохранить воспоминание'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('RAW OFFLINE ERROR'), findsNothing);
+      expect(cloud.find('user-a', 'drop-1'), isNull);
+      cloud.readError = null;
+
       cloud.createError = FirebaseException(
         plugin: 'cloud_firestore',
         code: 'permission-denied',
@@ -106,6 +123,28 @@ void main() {
       await tester.tap(find.byType(AnimatedFavoriteButton));
       await tester.pumpAndSettle();
       expect(cloud.find('user-a', 'drop-1')?.isFavorite, isTrue);
+
+      cloud.favoriteError = FirebaseException(
+        plugin: 'cloud_firestore',
+        code: 'unavailable',
+      );
+      await tester.tap(find.byType(AnimatedFavoriteButton));
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<AnimatedFavoriteButton>(find.byType(AnimatedFavoriteButton))
+            .isFavorite,
+        isFalse,
+      );
+      expect(local.getCachedDrops('user-a').single.isFavorite, isFalse);
+      expect(local.getPendingFavorites('user-a')['drop-1'], isFalse);
+      expect(cloud.find('user-a', 'drop-1')?.isFavorite, isTrue);
+
+      cloud.favoriteError = null;
+      await container.read(dropsProvider.notifier).refreshDrops();
+      await tester.pumpAndSettle();
+      expect(cloud.find('user-a', 'drop-1')?.isFavorite, isFalse);
+      expect(local.getPendingFavorites('user-a'), isEmpty);
 
       router.go('/profile');
       await tester.pumpAndSettle();

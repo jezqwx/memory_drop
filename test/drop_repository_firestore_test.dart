@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:firebase_core/firebase_core.dart';
@@ -8,6 +9,36 @@ import 'package:memory_drop/data/models/memory_drop_model.dart';
 import 'package:memory_drop/data/repositories/drop_repository_impl.dart';
 
 import 'support/fake_drop_cloud_data_source.dart';
+
+class _CountingCloud extends FakeDropCloudDataSource {
+  int favoriteWrites = 0;
+
+  @override
+  Future<void> updateFavorite({
+    required String uid,
+    required String id,
+    required bool isFavorite,
+  }) async {
+    favoriteWrites++;
+    await super.updateFavorite(uid: uid, id: id, isFavorite: isFavorite);
+  }
+}
+
+class _HangingCloud extends FakeDropCloudDataSource {
+  final favoriteGate = Completer<void>();
+  int favoriteWrites = 0;
+
+  @override
+  Future<void> updateFavorite({
+    required String uid,
+    required String id,
+    required bool isFavorite,
+  }) async {
+    favoriteWrites++;
+    await favoriteGate.future;
+    await super.updateFavorite(uid: uid, id: id, isFavorite: isFavorite);
+  }
+}
 
 void main() {
   late Directory temporaryDirectory;
@@ -82,9 +113,84 @@ void main() {
     expect(local.getCachedDrops('user-b'), isEmpty);
   });
 
+  test('Offline create stops before queuing a Firestore write', () async {
+    cloud.readError = FirebaseException(
+      plugin: 'cloud_firestore',
+      code: 'unavailable',
+    );
+
+    await expectLater(
+      repository.createDrop(
+        uid: 'user-a',
+        title: 'New memory',
+        message: 'Hello',
+        location: 'Almaty',
+      ),
+      throwsA(isA<FirebaseException>()),
+    );
+    expect(cloud.find('user-a', 'drop-1'), isNull);
+    expect(local.hasCache('user-a'), isFalse);
+  });
+
+  test('Online favorite updates Firestore and Hive without a retry', () async {
+    final countingCloud = _CountingCloud();
+    cloud = countingCloud;
+    repository = DropRepositoryImpl(cloud, local);
+    cloud.seed(
+      'user-a',
+      const MemoryDropModel(
+        id: 'drop-a',
+        title: 'Memory',
+        location: 'A',
+        isFavorite: false,
+      ),
+    );
+    final drop = (await repository.getDrops(uid: 'user-a')).single;
+
+    final updated = await repository.updateFavorite(
+      uid: 'user-a',
+      drop: drop,
+      isFavorite: true,
+    );
+    expect(updated.isFavorite, isTrue);
+    expect(cloud.find('user-a', 'drop-a')?.isFavorite, isTrue);
+    expect(local.getCachedDrops('user-a').single.isFavorite, isTrue);
+    expect(local.getPendingFavorites('user-a'), isEmpty);
+
+    await repository.getDrops(uid: 'user-a');
+    expect(countingCloud.favoriteWrites, 1);
+  });
+
+  test(
+    'Matching server value clears pending without a duplicate write',
+    () async {
+      final countingCloud = _CountingCloud();
+      cloud = countingCloud;
+      repository = DropRepositoryImpl(cloud, local);
+      cloud.seed(
+        'user-a',
+        const MemoryDropModel(
+          id: 'drop-a',
+          title: 'Memory',
+          location: 'A',
+          isFavorite: true,
+        ),
+      );
+      await local.queueFavorite('user-a', 'drop-a', true);
+
+      final drops = await repository.getDrops(uid: 'user-a');
+      expect(drops.single.isFavorite, isTrue);
+      expect(local.getPendingFavorites('user-a'), isEmpty);
+      expect(countingCloud.favoriteWrites, 0);
+    },
+  );
+
   test(
     'Offline favorite is queued and uploaded on the next online read',
     () async {
+      final countingCloud = _CountingCloud();
+      cloud = countingCloud;
+      repository = DropRepositoryImpl(cloud, local);
       cloud.seed(
         'user-a',
         const MemoryDropModel(
@@ -111,17 +217,153 @@ void main() {
       expect(local.getPendingFavorites('user-a')['drop-a'], isTrue);
       expect(cloud.find('user-a', 'drop-a')?.isFavorite, isFalse);
 
+      final failedRetry = await repository.getDrops(uid: 'user-a');
+      expect(failedRetry.single.isFavorite, isTrue);
+      expect(local.getPendingFavorites('user-a')['drop-a'], isTrue);
+      expect(countingCloud.favoriteWrites, 2);
+
       await Hive.box(DropLocalDataSource.boxName).close();
       await Hive.openBox(DropLocalDataSource.boxName);
       local = DropLocalDataSource();
       repository = DropRepositoryImpl(cloud, local);
+      cloud.readError = FirebaseException(
+        plugin: 'cloud_firestore',
+        code: 'unavailable',
+      );
+      final restartedOffline = await repository.getDrops(uid: 'user-a');
+      expect(restartedOffline.single.isFavorite, isTrue);
+      expect(local.getPendingFavorites('user-a')['drop-a'], isTrue);
+      expect(countingCloud.favoriteWrites, 2);
+
+      cloud.readError = null;
       cloud.favoriteError = null;
       final synced = await repository.getDrops(uid: 'user-a');
       expect(synced.single.isFavorite, isTrue);
       expect(cloud.find('user-a', 'drop-a')?.isFavorite, isTrue);
       expect(local.getPendingFavorites('user-a'), isEmpty);
+      expect(countingCloud.favoriteWrites, 3);
+
+      await repository.getDrops(uid: 'user-a');
+      expect(countingCloud.favoriteWrites, 3);
     },
   );
+
+  test('Pending favorite wins over stale cache after restart', () async {
+    cloud.seed(
+      'user-a',
+      const MemoryDropModel(id: 'drop-a', title: 'Memory', location: 'A'),
+    );
+    final drop = (await repository.getDrops(uid: 'user-a')).single;
+    cloud.favoriteError = FirebaseException(
+      plugin: 'cloud_firestore',
+      code: 'unavailable',
+    );
+    await repository.updateFavorite(
+      uid: 'user-a',
+      drop: drop,
+      isFavorite: true,
+    );
+    // Simulate an interruption after the pending write but before cache update.
+    await local.saveDrops('user-a', [MemoryDropModel.fromEntity(drop)]);
+    await Hive.box(DropLocalDataSource.boxName).close();
+    await Hive.openBox(DropLocalDataSource.boxName);
+    local = DropLocalDataSource();
+    repository = DropRepositoryImpl(cloud, local);
+    cloud.readError = FirebaseException(
+      plugin: 'cloud_firestore',
+      code: 'unavailable',
+    );
+
+    expect(local.getCachedDrops('user-a').single.isFavorite, isFalse);
+    expect(
+      (await repository.getDrops(uid: 'user-a')).single.isFavorite,
+      isTrue,
+    );
+    expect(local.getPendingFavorites('user-a')['drop-a'], isTrue);
+  });
+
+  test('A Firestore write waiting offline does not block Hive queue', () async {
+    final hangingCloud = _HangingCloud();
+    cloud = hangingCloud;
+    repository = DropRepositoryImpl(
+      cloud,
+      local,
+      remoteTimeout: const Duration(milliseconds: 50),
+    );
+    cloud.seed(
+      'user-a',
+      const MemoryDropModel(
+        id: 'drop-a',
+        title: 'Memory',
+        location: 'A',
+        isFavorite: false,
+      ),
+    );
+    final drop = (await repository.getDrops(uid: 'user-a')).single;
+
+    final update = repository.updateFavorite(
+      uid: 'user-a',
+      drop: drop,
+      isFavorite: true,
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+    expect(local.getCachedDrops('user-a').single.isFavorite, isTrue);
+    expect(local.getPendingFavorites('user-a')['drop-a'], isTrue);
+    expect((await update).isFavorite, isTrue);
+    expect(cloud.find('user-a', 'drop-a')?.isFavorite, isFalse);
+
+    final failedRetry = await repository.getDrops(uid: 'user-a');
+    expect(failedRetry.single.isFavorite, isTrue);
+    expect(local.getPendingFavorites('user-a')['drop-a'], isTrue);
+    expect(hangingCloud.favoriteWrites, 2);
+  });
+
+  test('Rejected online favorite restores local value', () async {
+    cloud.seed(
+      'user-a',
+      const MemoryDropModel(id: 'drop-a', title: 'Memory', location: 'A'),
+    );
+    final drop = (await repository.getDrops(uid: 'user-a')).single;
+    cloud.favoriteError = FirebaseException(
+      plugin: 'cloud_firestore',
+      code: 'permission-denied',
+    );
+
+    await expectLater(
+      repository.updateFavorite(uid: 'user-a', drop: drop, isFavorite: true),
+      throwsA(isA<FirebaseException>()),
+    );
+    expect(local.getCachedDrops('user-a').single.isFavorite, isFalse);
+    expect(local.getPendingFavorites('user-a'), isEmpty);
+  });
+
+  test('Non-network retry error leaves the pending operation intact', () async {
+    cloud.seed(
+      'user-a',
+      const MemoryDropModel(id: 'drop-a', title: 'Memory', location: 'A'),
+    );
+    final drop = (await repository.getDrops(uid: 'user-a')).single;
+    cloud.favoriteError = FirebaseException(
+      plugin: 'cloud_firestore',
+      code: 'unavailable',
+    );
+    await repository.updateFavorite(
+      uid: 'user-a',
+      drop: drop,
+      isFavorite: true,
+    );
+    cloud.favoriteError = FirebaseException(
+      plugin: 'cloud_firestore',
+      code: 'permission-denied',
+    );
+
+    await expectLater(
+      repository.getDrops(uid: 'user-a'),
+      throwsA(isA<FirebaseException>()),
+    );
+    expect(local.getPendingFavorites('user-a')['drop-a'], isTrue);
+    expect(local.getCachedDrops('user-a').single.isFavorite, isTrue);
+  });
 
   test('Permission errors do not reveal cached data', () async {
     cloud.seed(

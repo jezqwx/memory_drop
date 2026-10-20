@@ -24,6 +24,11 @@ class DropFirestoreDataSource implements DropCloudDataSource {
   }
 
   @override
+  Future<void> ensureOnline(String uid) async {
+    await _drops(uid).limit(1).get(const GetOptions(source: Source.server));
+  }
+
+  @override
   Future<MemoryDropModel> createDrop({
     required String uid,
     required String title,

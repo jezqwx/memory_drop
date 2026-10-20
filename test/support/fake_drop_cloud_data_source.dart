@@ -21,6 +21,11 @@ class FakeDropCloudDataSource implements DropCloudDataSource {
   }
 
   @override
+  Future<void> ensureOnline(String uid) async {
+    if (readError case final error?) throw error;
+  }
+
+  @override
   Future<MemoryDropModel> createDrop({
     required String uid,
     required String title,
