@@ -3,8 +3,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:memory_drop/app.dart';
 import 'package:memory_drop/core/router/app_router.dart';
 import 'package:memory_drop/domain/entities/memory_drop.dart';
+import 'package:memory_drop/presentation/providers/auth_provider.dart';
 import 'package:memory_drop/presentation/providers/drop_providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'support/fake_auth_service.dart';
 
 class _TestDropsNotifier extends DropsNotifier {
   @override
@@ -23,8 +26,13 @@ void main() {
     tester,
   ) async {
     SharedPreferences.setMockInitialValues({});
+    final auth = FakeAuthService();
+    addTearDown(auth.dispose);
     final container = ProviderContainer(
-      overrides: [dropsProvider.overrideWith(_TestDropsNotifier.new)],
+      overrides: [
+        dropsProvider.overrideWith(_TestDropsNotifier.new),
+        authServiceProvider.overrideWithValue(auth),
+      ],
     );
     addTearDown(container.dispose);
     final router = container.read(appRouterProvider);

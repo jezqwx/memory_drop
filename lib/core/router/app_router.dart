@@ -8,6 +8,7 @@ import '../../presentation/screens/home_screen.dart';
 import '../../presentation/screens/login_screen.dart';
 import '../../presentation/screens/my_drops_screen.dart';
 import '../../presentation/screens/profile_screen.dart';
+import '../../presentation/screens/register_screen.dart';
 import '../../presentation/screens/settings_screen.dart';
 import '../../presentation/widgets/main_navigation_shell.dart';
 import '../../presentation/providers/auth_provider.dart';
@@ -20,7 +21,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   final rootNavigatorKey = GlobalKey<NavigatorState>();
   final authRefreshNotifier = _AuthRefreshNotifier();
 
-  ref.listen<bool>(authProvider, (previous, next) {
+  ref.listen(authStateProvider, (previous, next) {
     authRefreshNotifier.refresh();
   });
 
@@ -28,11 +29,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     navigatorKey: rootNavigatorKey,
     refreshListenable: authRefreshNotifier,
     redirect: (context, state) {
-      final isAuthenticated = ref.read(authProvider);
+      final authState = ref.read(authStateProvider);
+      if (authState.isLoading) return null;
+      final isAuthenticated = authState.value != null;
       final location = state.matchedLocation;
 
       if (!isAuthenticated && location == '/profile') return '/login';
-      if (isAuthenticated && location == '/login') return '/profile';
+      if (isAuthenticated &&
+          (location == '/login' || location == '/register')) {
+        return '/profile';
+      }
       return null;
     },
     routes: [
@@ -87,6 +93,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const SettingsScreen(),
       ),
       GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
+      GoRoute(
+        path: '/register',
+        builder: (context, state) => const RegisterScreen(),
+      ),
     ],
   );
 

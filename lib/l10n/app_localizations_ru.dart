@@ -10,6 +10,59 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get emailLabel => 'Электронная почта';
+
+  @override
+  String get passwordLabel => 'Пароль';
+
+  @override
+  String get confirmPasswordLabel => 'Подтвердите пароль';
+
+  @override
+  String get registerTitle => 'Регистрация';
+
+  @override
+  String get registerDescription => 'Создайте аккаунт, чтобы открыть профиль.';
+
+  @override
+  String get createAccount => 'Зарегистрироваться';
+
+  @override
+  String get noAccountRegister => 'Нет аккаунта? Зарегистрироваться';
+
+  @override
+  String get haveAccountSignIn => 'Уже есть аккаунт? Войти';
+
+  @override
+  String get fieldRequired => 'Заполните это поле';
+
+  @override
+  String get passwordsDoNotMatch => 'Пароли не совпадают';
+
+  @override
+  String get authInvalidEmail => 'Проверьте адрес электронной почты';
+
+  @override
+  String get authInvalidCredential => 'Неверная почта или пароль';
+
+  @override
+  String get authEmailAlreadyInUse => 'Эта почта уже зарегистрирована';
+
+  @override
+  String get authWeakPassword => 'Пароль слишком простой';
+
+  @override
+  String get authNetworkError =>
+      'Нет соединения. Проверьте интернет и повторите попытку';
+
+  @override
+  String get authTooManyRequests => 'Слишком много попыток. Попробуйте позже';
+
+  @override
+  String get authUnknownError =>
+      'Не удалось выполнить действие. Попробуйте ещё раз';
+
+  @override
   String get appName => 'Memory Drop';
 
   @override
@@ -55,7 +108,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get loginTitle => 'Вход в профиль';
 
   @override
-  String get loginDescription => 'Демо-вход без пароля для просмотра профиля.';
+  String get loginDescription =>
+      'Войдите с помощью электронной почты и пароля.';
 
   @override
   String get signIn => 'Войти';

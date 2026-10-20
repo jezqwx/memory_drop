@@ -1,6 +1,24 @@
 {
   "@@locale": "ru",
 
+  "emailLabel": "Электронная почта",
+  "passwordLabel": "Пароль",
+  "confirmPasswordLabel": "Подтвердите пароль",
+  "registerTitle": "Регистрация",
+  "registerDescription": "Создайте аккаунт, чтобы открыть профиль.",
+  "createAccount": "Зарегистрироваться",
+  "noAccountRegister": "Нет аккаунта? Зарегистрироваться",
+  "haveAccountSignIn": "Уже есть аккаунт? Войти",
+  "fieldRequired": "Заполните это поле",
+  "passwordsDoNotMatch": "Пароли не совпадают",
+  "authInvalidEmail": "Проверьте адрес электронной почты",
+  "authInvalidCredential": "Неверная почта или пароль",
+  "authEmailAlreadyInUse": "Эта почта уже зарегистрирована",
+  "authWeakPassword": "Пароль слишком простой",
+  "authNetworkError": "Нет соединения. Проверьте интернет и повторите попытку",
+  "authTooManyRequests": "Слишком много попыток. Попробуйте позже",
+  "authUnknownError": "Не удалось выполнить действие. Попробуйте ещё раз",
+
   "appName": "Memory Drop",
   "settings": "Настройки",
   "theme": "Тема",
@@ -17,7 +35,7 @@
   "myMemories": "Мои воспоминания",
   "profile": "Профиль",
   "loginTitle": "Вход в профиль",
-  "loginDescription": "Демо-вход без пароля для просмотра профиля.",
+  "loginDescription": "Войдите с помощью электронной почты и пароля.",
   "signIn": "Войти",
   "signOut": "Выйти",
 

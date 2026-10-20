@@ -98,6 +98,108 @@ abstract class AppLocalizations {
     Locale('ru'),
   ];
 
+  /// No description provided for @emailLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Электронная почта'**
+  String get emailLabel;
+
+  /// No description provided for @passwordLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пароль'**
+  String get passwordLabel;
+
+  /// No description provided for @confirmPasswordLabel.
+  ///
+  /// In ru, this message translates to:
+  /// **'Подтвердите пароль'**
+  String get confirmPasswordLabel;
+
+  /// No description provided for @registerTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Регистрация'**
+  String get registerTitle;
+
+  /// No description provided for @registerDescription.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создайте аккаунт, чтобы открыть профиль.'**
+  String get registerDescription;
+
+  /// No description provided for @createAccount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Зарегистрироваться'**
+  String get createAccount;
+
+  /// No description provided for @noAccountRegister.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет аккаунта? Зарегистрироваться'**
+  String get noAccountRegister;
+
+  /// No description provided for @haveAccountSignIn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Уже есть аккаунт? Войти'**
+  String get haveAccountSignIn;
+
+  /// No description provided for @fieldRequired.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заполните это поле'**
+  String get fieldRequired;
+
+  /// No description provided for @passwordsDoNotMatch.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пароли не совпадают'**
+  String get passwordsDoNotMatch;
+
+  /// No description provided for @authInvalidEmail.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверьте адрес электронной почты'**
+  String get authInvalidEmail;
+
+  /// No description provided for @authInvalidCredential.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неверная почта или пароль'**
+  String get authInvalidCredential;
+
+  /// No description provided for @authEmailAlreadyInUse.
+  ///
+  /// In ru, this message translates to:
+  /// **'Эта почта уже зарегистрирована'**
+  String get authEmailAlreadyInUse;
+
+  /// No description provided for @authWeakPassword.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пароль слишком простой'**
+  String get authWeakPassword;
+
+  /// No description provided for @authNetworkError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет соединения. Проверьте интернет и повторите попытку'**
+  String get authNetworkError;
+
+  /// No description provided for @authTooManyRequests.
+  ///
+  /// In ru, this message translates to:
+  /// **'Слишком много попыток. Попробуйте позже'**
+  String get authTooManyRequests;
+
+  /// No description provided for @authUnknownError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось выполнить действие. Попробуйте ещё раз'**
+  String get authUnknownError;
+
   /// No description provided for @appName.
   ///
   /// In ru, this message translates to:
@@ -191,7 +293,7 @@ abstract class AppLocalizations {
   /// No description provided for @loginDescription.
   ///
   /// In ru, this message translates to:
-  /// **'Демо-вход без пароля для просмотра профиля.'**
+  /// **'Войдите с помощью электронной почты и пароля.'**
   String get loginDescription;
 
   /// No description provided for @signIn.

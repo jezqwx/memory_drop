@@ -10,6 +10,58 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get emailLabel => 'Email';
+
+  @override
+  String get passwordLabel => 'Password';
+
+  @override
+  String get confirmPasswordLabel => 'Confirm password';
+
+  @override
+  String get registerTitle => 'Register';
+
+  @override
+  String get registerDescription => 'Create an account to open your profile.';
+
+  @override
+  String get createAccount => 'Create account';
+
+  @override
+  String get noAccountRegister => 'No account? Register';
+
+  @override
+  String get haveAccountSignIn => 'Already have an account? Sign in';
+
+  @override
+  String get fieldRequired => 'Please fill in this field';
+
+  @override
+  String get passwordsDoNotMatch => 'Passwords do not match';
+
+  @override
+  String get authInvalidEmail => 'Check your email address';
+
+  @override
+  String get authInvalidCredential => 'Incorrect email or password';
+
+  @override
+  String get authEmailAlreadyInUse => 'This email is already registered';
+
+  @override
+  String get authWeakPassword => 'This password is too weak';
+
+  @override
+  String get authNetworkError =>
+      'No connection. Check your internet and try again';
+
+  @override
+  String get authTooManyRequests => 'Too many attempts. Try again later';
+
+  @override
+  String get authUnknownError => 'Something went wrong. Please try again';
+
+  @override
   String get appName => 'Memory Drop';
 
   @override
@@ -56,7 +108,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loginDescription =>
-      'Demo sign in without a password to view your profile.';
+      'Sign in with your email and password to view your profile.';
 
   @override
   String get signIn => 'Sign in';

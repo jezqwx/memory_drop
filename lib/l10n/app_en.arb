@@ -1,6 +1,24 @@
 {
   "@@locale": "en",
 
+  "emailLabel": "Email",
+  "passwordLabel": "Password",
+  "confirmPasswordLabel": "Confirm password",
+  "registerTitle": "Register",
+  "registerDescription": "Create an account to open your profile.",
+  "createAccount": "Create account",
+  "noAccountRegister": "No account? Register",
+  "haveAccountSignIn": "Already have an account? Sign in",
+  "fieldRequired": "Please fill in this field",
+  "passwordsDoNotMatch": "Passwords do not match",
+  "authInvalidEmail": "Check your email address",
+  "authInvalidCredential": "Incorrect email or password",
+  "authEmailAlreadyInUse": "This email is already registered",
+  "authWeakPassword": "This password is too weak",
+  "authNetworkError": "No connection. Check your internet and try again",
+  "authTooManyRequests": "Too many attempts. Try again later",
+  "authUnknownError": "Something went wrong. Please try again",
+
   "appName": "Memory Drop",
   "settings": "Settings",
   "theme": "Theme",
@@ -17,7 +35,7 @@
   "myMemories": "My memories",
   "profile": "Profile",
   "loginTitle": "Profile sign in",
-  "loginDescription": "Demo sign in without a password to view your profile.",
+  "loginDescription": "Sign in with your email and password to view your profile.",
   "signIn": "Sign in",
   "signOut": "Sign out",
 

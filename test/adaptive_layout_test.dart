@@ -12,11 +12,14 @@ import 'package:memory_drop/presentation/screens/home_screen.dart';
 import 'package:memory_drop/presentation/screens/login_screen.dart';
 import 'package:memory_drop/presentation/screens/my_drops_screen.dart';
 import 'package:memory_drop/presentation/screens/profile_screen.dart';
+import 'package:memory_drop/presentation/screens/register_screen.dart';
 import 'package:memory_drop/presentation/screens/settings_screen.dart';
 import 'package:memory_drop/presentation/screens/theme_settings_screen.dart';
 import 'package:memory_drop/presentation/widgets/adaptive_content.dart';
 import 'package:memory_drop/presentation/screens/language_settings_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'support/fake_auth_service.dart';
 
 const _longTitle =
     'Очень длинное название воспоминания, которое должно помещаться в карточке на узком экране';
@@ -49,12 +52,16 @@ void main() {
       await tester.binding.setSurfaceSize(size);
       addTearDown(() => tester.binding.setSurfaceSize(null));
       SharedPreferences.setMockInitialValues({});
+      final auth = FakeAuthService(initialEmail: 'user@example.com');
+      addTearDown(auth.dispose);
       final container = ProviderContainer(
-        overrides: [dropsProvider.overrideWith(_TestDropsNotifier.new)],
+        overrides: [
+          dropsProvider.overrideWith(_TestDropsNotifier.new),
+          authServiceProvider.overrideWithValue(auth),
+        ],
       );
       addTearDown(container.dispose);
       final router = container.read(appRouterProvider);
-      container.read(authProvider.notifier).login();
       router.go('/');
 
       await tester.pumpWidget(
@@ -116,9 +123,11 @@ void main() {
         ('/drops/2', DropDetailsScreen),
         ('/settings', SettingsScreen),
         ('/login', LoginScreen),
+        ('/register', RegisterScreen),
       ]) {
         if (routeAndScreen.$1 == '/login') {
-          container.read(authProvider.notifier).logout();
+          auth.setUser(null);
+          await tester.pump();
         }
         router.go(routeAndScreen.$1);
         await tester.pumpAndSettle();
@@ -150,8 +159,13 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(844, 390));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     SharedPreferences.setMockInitialValues({});
+    final auth = FakeAuthService();
+    addTearDown(auth.dispose);
     final container = ProviderContainer(
-      overrides: [dropsProvider.overrideWith(_TestDropsNotifier.new)],
+      overrides: [
+        dropsProvider.overrideWith(_TestDropsNotifier.new),
+        authServiceProvider.overrideWithValue(auth),
+      ],
     );
     addTearDown(container.dispose);
     final router = container.read(appRouterProvider);

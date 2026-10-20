@@ -8,6 +8,8 @@ import 'package:memory_drop/presentation/providers/auth_provider.dart';
 import 'package:memory_drop/presentation/providers/drop_providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/fake_auth_service.dart';
+
 class _TestDropsNotifier extends DropsNotifier {
   @override
   Future<List<MemoryDrop>> build() async => const [
@@ -27,11 +29,15 @@ void main() {
       await tester.binding.setSurfaceSize(const Size(390, 844));
       addTearDown(() => tester.binding.setSurfaceSize(null));
       SharedPreferences.setMockInitialValues({});
+      final auth = FakeAuthService(initialEmail: 'user@example.com');
+      addTearDown(auth.dispose);
       final container = ProviderContainer(
-        overrides: [dropsProvider.overrideWith(_TestDropsNotifier.new)],
+        overrides: [
+          dropsProvider.overrideWith(_TestDropsNotifier.new),
+          authServiceProvider.overrideWithValue(auth),
+        ],
       );
       addTearDown(container.dispose);
-      container.read(authProvider.notifier).login();
       container.read(appRouterProvider).go('/');
 
       await tester.pumpWidget(
