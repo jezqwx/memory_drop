@@ -3,8 +3,13 @@ import 'dart:async';
 import 'package:memory_drop/presentation/providers/auth_provider.dart';
 
 class FakeAuthService implements AuthService {
-  FakeAuthService({String? initialEmail})
-    : _user = initialEmail == null ? null : AuthUser(email: initialEmail);
+  FakeAuthService({String? initialEmail, String initialUid = 'test-user'})
+    : _uid = initialUid,
+      _user = initialEmail == null
+          ? null
+          : AuthUser(uid: initialUid, email: initialEmail);
+
+  String _uid;
 
   final _changes = StreamController<AuthUser?>.broadcast(sync: true);
   AuthUser? _user;
@@ -23,8 +28,9 @@ class FakeAuthService implements AuthService {
     yield* _changes.stream;
   }
 
-  void setUser(String? email) {
-    _user = email == null ? null : AuthUser(email: email);
+  void setUser(String? email, {String? uid}) {
+    if (uid != null) _uid = uid;
+    _user = email == null ? null : AuthUser(uid: _uid, email: email);
     _changes.add(_user);
   }
 

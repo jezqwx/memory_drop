@@ -13,7 +13,7 @@ class _TestDropsNotifier extends DropsNotifier {
   @override
   Future<List<MemoryDrop>> build() async => const [
     MemoryDrop(
-      id: 1,
+      id: '1',
       title: 'Воспоминание об университете',
       location: 'AlmaU',
       locked: false,
@@ -26,7 +26,7 @@ void main() {
     tester,
   ) async {
     SharedPreferences.setMockInitialValues({});
-    final auth = FakeAuthService();
+    final auth = FakeAuthService(initialEmail: 'user@example.com');
     addTearDown(auth.dispose);
     final container = ProviderContainer(
       overrides: [

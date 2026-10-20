@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:memory_drop/app.dart';
 import 'package:memory_drop/core/router/app_router.dart';
 import 'package:memory_drop/presentation/providers/auth_provider.dart';
+import 'package:memory_drop/presentation/providers/drop_providers.dart';
 import 'package:memory_drop/presentation/screens/create_drop_screen.dart';
 import 'package:memory_drop/presentation/screens/login_screen.dart';
 import 'package:memory_drop/presentation/screens/profile_screen.dart';
@@ -14,6 +15,8 @@ import 'package:memory_drop/presentation/screens/register_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/fake_auth_service.dart';
+import 'support/fake_drop_cloud_data_source.dart';
+import 'support/fake_drop_local_data_source.dart';
 
 void main() {
   Future<(ProviderContainer, FakeAuthService)> pumpApp(
@@ -21,8 +24,14 @@ void main() {
   ) async {
     SharedPreferences.setMockInitialValues({});
     final auth = FakeAuthService();
+    final cloud = FakeDropCloudDataSource();
+    final local = FakeDropLocalDataSource();
     final container = ProviderContainer(
-      overrides: [authServiceProvider.overrideWithValue(auth)],
+      overrides: [
+        authServiceProvider.overrideWithValue(auth),
+        dropCloudDataSourceProvider.overrideWithValue(cloud),
+        dropLocalDataSourceProvider.overrideWithValue(local),
+      ],
     );
     addTearDown(container.dispose);
     addTearDown(auth.dispose);

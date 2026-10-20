@@ -1,0 +1,19 @@
+import '../models/memory_drop_model.dart';
+
+/// Remote operations for the signed-in user's drops.
+abstract class DropCloudDataSource {
+  Future<List<MemoryDropModel>> getDrops(String uid);
+
+  Future<MemoryDropModel> createDrop({
+    required String uid,
+    required String title,
+    required String message,
+    required String location,
+  });
+
+  Future<void> updateFavorite({
+    required String uid,
+    required String id,
+    required bool isFavorite,
+  });
+}

@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/entities/memory_drop.dart';
 import '../../l10n/app_localizations.dart';
+import '../providers/auth_provider.dart';
 import '../providers/drop_providers.dart';
 import '../widgets/adaptive_content.dart';
+import '../widgets/auth_required_view.dart';
 
 class DropDetailsScreen extends ConsumerWidget {
   final String id;
@@ -14,13 +16,18 @@ class DropDetailsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = AppLocalizations.of(context)!;
-    final dropId = int.tryParse(id);
-
-    final body = dropId == null
+    final auth = ref.watch(authStateProvider);
+    final body = auth.isLoading
+        ? const Center(child: CircularProgressIndicator())
+        : auth.value == null
+        ? AuthRequiredView(message: strings.signInToViewDrops)
+        : id.isEmpty
         ? _NotFoundState(message: strings.dropNotFound)
         : ref
               .watch(dropsProvider)
               .when(
+                skipLoadingOnRefresh: false,
+                skipLoadingOnReload: false,
                 loading: () => const Center(child: CircularProgressIndicator()),
                 error: (error, stackTrace) => Center(
                   child: Padding(
@@ -43,7 +50,7 @@ class DropDetailsScreen extends ConsumerWidget {
                 ),
                 data: (drops) {
                   for (final drop in drops) {
-                    if (drop.id == dropId) {
+                    if (drop.id == id) {
                       return _DropContent(drop: drop);
                     }
                   }
@@ -178,7 +185,9 @@ class _DropContent extends StatelessWidget {
                               ),
                               const SizedBox(height: 8),
                               Text(
-                                strings.dropAvailableText,
+                                drop.message.isEmpty
+                                    ? strings.dropAvailableText
+                                    : drop.message,
                                 textAlign: TextAlign.center,
                               ),
                             ],

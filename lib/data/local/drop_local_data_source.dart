@@ -4,44 +4,47 @@ import '../models/memory_drop_model.dart';
 
 class DropLocalDataSource {
   static const String boxName = 'drops_cache';
-  static const String dropsKey = 'drops';
 
   Box get _box => Hive.box(boxName);
 
-  Future<void> saveDrops(
-    List<MemoryDropModel> drops,
-  ) async {
-    final data = drops
-        .map(
-          (drop) => drop.toJson(),
-        )
-        .toList();
+  String _dropsKey(String uid) => 'drops_$uid';
+  String _pendingFavoritesKey(String uid) => 'pending_favorites_$uid';
 
-    await _box.put(
-      dropsKey,
-      data,
-    );
+  bool hasCache(String uid) => _box.containsKey(_dropsKey(uid));
+
+  Future<void> saveDrops(String uid, List<MemoryDropModel> drops) async {
+    await _box.put(_dropsKey(uid), drops.map((drop) => drop.toJson()).toList());
   }
 
-  List<MemoryDropModel> getCachedDrops() {
-    final cachedData = _box.get(dropsKey);
+  List<MemoryDropModel> getCachedDrops(String uid) {
+    final cachedData = _box.get(_dropsKey(uid));
+    if (cachedData == null) return [];
 
-    if (cachedData == null) {
-      return [];
-    }
-
-    final list = List<dynamic>.from(cachedData as List);
-
-    return list.map((item) {
-      final map = Map<String, dynamic>.from(
-        item as Map,
-      );
-
-      return MemoryDropModel.fromJson(map);
+    return List<dynamic>.from(cachedData as List).map((item) {
+      return MemoryDropModel.fromJson(Map<String, dynamic>.from(item as Map));
     }).toList();
   }
 
-  Future<void> clearCache() async {
-    await _box.delete(dropsKey);
+  Map<String, bool> getPendingFavorites(String uid) {
+    final data = _box.get(_pendingFavoritesKey(uid));
+    if (data is! Map) return {};
+    return data.map((key, value) => MapEntry(key.toString(), value == true));
+  }
+
+  Future<void> queueFavorite(String uid, String id, bool isFavorite) async {
+    final pending = getPendingFavorites(uid);
+    pending[id] = isFavorite;
+    await _box.put(_pendingFavoritesKey(uid), pending);
+  }
+
+  Future<void> removePendingFavorite(String uid, String id) async {
+    final pending = getPendingFavorites(uid);
+    pending.remove(id);
+    await _box.put(_pendingFavoritesKey(uid), pending);
+  }
+
+  Future<void> clearCache(String uid) async {
+    await _box.delete(_dropsKey(uid));
+    await _box.delete(_pendingFavoritesKey(uid));
   }
 }

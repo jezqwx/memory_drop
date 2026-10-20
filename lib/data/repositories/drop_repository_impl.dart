@@ -1,122 +1,128 @@
+import 'package:firebase_core/firebase_core.dart';
+
 import '../../domain/entities/memory_drop.dart';
 import '../../domain/repositories/drop_repository.dart';
-import '../datasources/drop_remote_data_source.dart';
+import '../datasources/drop_cloud_data_source.dart';
 import '../local/drop_local_data_source.dart';
 import '../models/memory_drop_model.dart';
 
 class DropRepositoryImpl implements DropRepository {
-  final DropRemoteDataSource remoteDataSource;
+  DropRepositoryImpl(this.remoteDataSource, this.localDataSource);
+
+  final DropCloudDataSource remoteDataSource;
   final DropLocalDataSource localDataSource;
 
-  DropRepositoryImpl(
-    this.remoteDataSource,
-    this.localDataSource,
-  );
-
   @override
-  Future<List<MemoryDrop>> getDrops() async {
+  Future<List<MemoryDrop>> getDrops({required String uid}) async {
     try {
-      // 1. Пытаемся получить свежие данные из интернета.
-      final remoteModels =
-          await remoteDataSource.getDrops();
-
-      // 2. Если получили — сохраняем их в Hive.
-      await localDataSource.saveDrops(
-        remoteModels,
-      );
-
-      // 3. Отдаём данные приложению.
-      return remoteModels
+      final remote = await remoteDataSource.getDrops(uid);
+      final synced = await _syncPendingFavorites(uid, remote);
+      await localDataSource.saveDrops(uid, synced);
+      return synced.map((model) => model.toEntity()).toList();
+    } catch (error) {
+      if (!_isOfflineError(error) || !localDataSource.hasCache(uid)) rethrow;
+      return localDataSource
+          .getCachedDrops(uid)
           .map((model) => model.toEntity())
           .toList();
-    } catch (error) {
-      // 4. Если интернет/API не работает —
-      // пробуем получить последние данные из Hive.
-      final cachedModels =
-          localDataSource.getCachedDrops();
-
-      if (cachedModels.isNotEmpty) {
-        return cachedModels
-            .map((model) => model.toEntity())
-            .toList();
-      }
-
-      // Если ни сети, ни кэша нет —
-      // показываем настоящую ошибку.
-      rethrow;
     }
+  }
+
+  @override
+  Future<MemoryDrop> createDrop({
+    required String uid,
+    required String title,
+    required String message,
+    required String location,
+  }) async {
+    final model = await remoteDataSource.createDrop(
+      uid: uid,
+      title: title,
+      message: message,
+      location: location,
+    );
+    final cached = localDataSource.getCachedDrops(uid);
+    await localDataSource.saveDrops(uid, [model, ...cached]);
+    return model.toEntity();
   }
 
   @override
   Future<MemoryDrop> updateFavorite({
-    required int id,
+    required String uid,
+    required MemoryDrop drop,
     required bool isFavorite,
   }) async {
     try {
-      // Сначала пробуем сохранить на сервере.
-      final remoteModel =
-          await remoteDataSource.updateFavorite(
-        id: id.toString(),
-        isFavorite: isFavorite,
-      );
-
-      // После успешного ответа обновляем Hive.
-      await _updateFavoriteInCache(
-        id: id,
-        isFavorite: remoteModel.isFavorite ?? false,
-      );
-
-      return remoteModel.toEntity();
-    } catch (error) {
-      // Если интернета нет —
-      // сохраняем изменение хотя бы локально.
-      await _updateFavoriteInCache(
-        id: id,
-        isFavorite: isFavorite,
-      );
-
-      final cachedDrops =
-          localDataSource.getCachedDrops();
-
-      final cachedDrop = cachedDrops.firstWhere(
-        (drop) =>
-            int.tryParse(drop.id ?? '') == id,
-      );
-
-      return cachedDrop.toEntity();
-    }
-  }
-
-  Future<void> _updateFavoriteInCache({
-    required int id,
-    required bool isFavorite,
-  }) async {
-    final cachedDrops =
-        localDataSource.getCachedDrops();
-
-    if (cachedDrops.isEmpty) {
-      return;
-    }
-
-    final updatedDrops = cachedDrops.map((drop) {
-      final dropId =
-          int.tryParse(drop.id ?? '') ?? 0;
-
-      if (dropId != id) {
-        return drop;
-      }
-
-      return MemoryDropModel(
+      await remoteDataSource.updateFavorite(
+        uid: uid,
         id: drop.id,
-        title: drop.title,
-        location: drop.location,
-        locked: drop.locked,
         isFavorite: isFavorite,
       );
-    }).toList();
+      await localDataSource.removePendingFavorite(uid, drop.id);
+    } catch (error) {
+      if (!_isOfflineError(error)) rethrow;
+      await localDataSource.queueFavorite(uid, drop.id, isFavorite);
+    }
 
+    final updatedDrop = drop.copyWith(isFavorite: isFavorite);
+    final cached = localDataSource.getCachedDrops(uid);
     await localDataSource.saveDrops(
-      updatedDrops,
+      uid,
+      cached.map((model) {
+        return model.id == drop.id
+            ? MemoryDropModel.fromEntity(updatedDrop)
+            : model;
+      }).toList(),
     );
+    return updatedDrop;
   }
+
+  Future<List<MemoryDropModel>> _syncPendingFavorites(
+    String uid,
+    List<MemoryDropModel> remote,
+  ) async {
+    final pending = localDataSource.getPendingFavorites(uid);
+    if (pending.isEmpty) return remote;
+
+    for (final entry in pending.entries) {
+      if (!remote.any((drop) => drop.id == entry.key)) {
+        await localDataSource.removePendingFavorite(uid, entry.key);
+        continue;
+      }
+      try {
+        await remoteDataSource.updateFavorite(
+          uid: uid,
+          id: entry.key,
+          isFavorite: entry.value,
+        );
+        await localDataSource.removePendingFavorite(uid, entry.key);
+      } catch (error) {
+        if (!_isOfflineError(error)) rethrow;
+      }
+    }
+
+    return remote.map((model) {
+      final favorite = pending[model.id];
+      return favorite == null ? model : _withFavorite(model, favorite);
+    }).toList();
+  }
+
+  MemoryDropModel _withFavorite(MemoryDropModel model, bool isFavorite) =>
+      MemoryDropModel(
+        id: model.id,
+        title: model.title,
+        message: model.message,
+        location: model.location,
+        locked: model.locked,
+        isFavorite: isFavorite,
+        createdAt: model.createdAt,
+      );
+
+  bool _isOfflineError(Object error) =>
+      error is FirebaseException &&
+      const {
+        'unavailable',
+        'deadline-exceeded',
+        'network-request-failed',
+      }.contains(error.code);
 }

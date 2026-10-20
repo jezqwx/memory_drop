@@ -8,31 +8,46 @@ part 'memory_drop_model.g.dart';
 class MemoryDropModel {
   final String? id;
   final String? title;
+  final String? message;
   final String? location;
   final bool? locked;
   final bool? isFavorite;
+  final DateTime? createdAt;
 
   const MemoryDropModel({
     this.id,
     this.title,
+    this.message,
     this.location,
     this.locked,
     this.isFavorite,
+    this.createdAt,
   });
+
+  factory MemoryDropModel.fromEntity(MemoryDrop drop) => MemoryDropModel(
+    id: drop.id,
+    title: drop.title,
+    message: drop.message,
+    location: drop.location,
+    locked: drop.locked,
+    isFavorite: drop.isFavorite,
+    createdAt: drop.createdAt,
+  );
 
   factory MemoryDropModel.fromJson(Map<String, dynamic> json) =>
       _$MemoryDropModelFromJson(json);
 
-  Map<String, dynamic> toJson() =>
-      _$MemoryDropModelToJson(this);
+  Map<String, dynamic> toJson() => _$MemoryDropModelToJson(this);
 
   MemoryDrop toEntity() {
     return MemoryDrop(
-      id: int.tryParse(id ?? '') ?? 0,
+      id: id ?? '',
       title: title ?? 'Без названия',
+      message: message ?? '',
       location: location ?? 'Неизвестное место',
       locked: locked ?? false,
       isFavorite: isFavorite ?? false,
+      createdAt: createdAt,
     );
   }
 }

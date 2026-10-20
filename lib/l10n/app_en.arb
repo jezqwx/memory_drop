@@ -1,6 +1,11 @@
 {
   "@@locale": "en",
 
+  "signInToViewDrops": "Sign in to see your memories.",
+  "signInToCreateDrop": "Sign in to create a memory.",
+  "favoriteUpdateError": "Could not update favorites. Please try again.",
+  "createDropError": "Could not save the memory. Check your connection and try again.",
+
   "emailLabel": "Email",
   "passwordLabel": "Password",
   "confirmPasswordLabel": "Confirm password",

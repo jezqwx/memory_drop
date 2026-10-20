@@ -98,6 +98,30 @@ abstract class AppLocalizations {
     Locale('ru'),
   ];
 
+  /// No description provided for @signInToViewDrops.
+  ///
+  /// In ru, this message translates to:
+  /// **'Войдите, чтобы увидеть свои воспоминания.'**
+  String get signInToViewDrops;
+
+  /// No description provided for @signInToCreateDrop.
+  ///
+  /// In ru, this message translates to:
+  /// **'Войдите, чтобы создать воспоминание.'**
+  String get signInToCreateDrop;
+
+  /// No description provided for @favoriteUpdateError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось обновить избранное. Попробуйте ещё раз.'**
+  String get favoriteUpdateError;
+
+  /// No description provided for @createDropError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось сохранить воспоминание. Проверьте соединение и повторите попытку.'**
+  String get createDropError;
+
   /// No description provided for @emailLabel.
   ///
   /// In ru, this message translates to:

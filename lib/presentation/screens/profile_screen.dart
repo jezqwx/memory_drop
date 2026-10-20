@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../domain/entities/memory_drop.dart';
 import '../providers/auth_provider.dart';
+import '../providers/drop_providers.dart';
 import '../widgets/adaptive_content.dart';
 import '../widgets/auth_error_message.dart';
 
@@ -37,17 +39,22 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context)!;
     final authState = ref.watch(authStateProvider);
+    final dropsState = ref.watch(dropsProvider);
 
     return Scaffold(
       appBar: AppBar(title: Text(strings.profileTitle)),
       // Never show protected content while Firebase restores its session.
       body: authState.isLoading
           ? const Center(child: CircularProgressIndicator())
-          : _buildContent(strings, authState.value?.email),
+          : _buildContent(strings, authState.value?.email, dropsState),
     );
   }
 
-  Widget _buildContent(AppLocalizations strings, String? email) {
+  Widget _buildContent(
+    AppLocalizations strings,
+    String? email,
+    AsyncValue<List<MemoryDrop>> dropsState,
+  ) {
     return AdaptiveContent(
       maxWidth: 700,
       child: ListView(
@@ -62,26 +69,39 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 32),
-          LayoutBuilder(
-            builder: (context, constraints) => Wrap(
-              alignment: WrapAlignment.center,
-              spacing: 16,
-              runSpacing: 20,
-              children:
-                  [
-                        _ProfileStat(number: '3', label: strings.memoriesCount),
-                        _ProfileStat(number: '1', label: strings.openedCount),
-                        _ProfileStat(number: '2', label: strings.lockedCount),
-                      ]
-                      .map(
-                        (stat) => SizedBox(
-                          width: constraints.maxWidth >= 420
-                              ? (constraints.maxWidth - 32) / 3
-                              : 128,
-                          child: stat,
-                        ),
-                      )
-                      .toList(),
+          dropsState.when(
+            skipLoadingOnReload: false,
+            skipLoadingOnRefresh: false,
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (_, _) => Center(child: Text(strings.loadError)),
+            data: (drops) => LayoutBuilder(
+              builder: (context, constraints) => Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 16,
+                runSpacing: 20,
+                children:
+                    [
+                      _ProfileStat(
+                        number: '${drops.length}',
+                        label: strings.memoriesCount,
+                      ),
+                      _ProfileStat(
+                        number: '${drops.where((drop) => !drop.locked).length}',
+                        label: strings.openedCount,
+                      ),
+                      _ProfileStat(
+                        number: '${drops.where((drop) => drop.locked).length}',
+                        label: strings.lockedCount,
+                      ),
+                    ].map((stat) {
+                      return SizedBox(
+                        width: constraints.maxWidth >= 420
+                            ? (constraints.maxWidth - 32) / 3
+                            : 128,
+                        child: stat,
+                      );
+                    }).toList(),
+              ),
             ),
           ),
           const SizedBox(height: 32),

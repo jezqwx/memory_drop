@@ -10,6 +10,20 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get signInToViewDrops => 'Войдите, чтобы увидеть свои воспоминания.';
+
+  @override
+  String get signInToCreateDrop => 'Войдите, чтобы создать воспоминание.';
+
+  @override
+  String get favoriteUpdateError =>
+      'Не удалось обновить избранное. Попробуйте ещё раз.';
+
+  @override
+  String get createDropError =>
+      'Не удалось сохранить воспоминание. Проверьте соединение и повторите попытку.';
+
+  @override
   String get emailLabel => 'Электронная почта';
 
   @override

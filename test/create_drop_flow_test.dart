@@ -1,0 +1,129 @@
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:memory_drop/app.dart';
+import 'package:memory_drop/core/router/app_router.dart';
+import 'package:memory_drop/presentation/providers/auth_provider.dart';
+import 'package:memory_drop/presentation/providers/drop_providers.dart';
+import 'package:memory_drop/presentation/screens/drop_details_screen.dart';
+import 'package:memory_drop/presentation/widgets/animated_favorite_button.dart';
+import 'package:memory_drop/presentation/widgets/auth_required_view.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'support/fake_auth_service.dart';
+import 'support/fake_drop_cloud_data_source.dart';
+import 'support/fake_drop_local_data_source.dart';
+
+void main() {
+  testWidgets(
+    'Create, details, favorite and uid isolation use the repository',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(390, 844));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      SharedPreferences.setMockInitialValues({});
+      final auth = FakeAuthService(
+        initialEmail: 'a@example.com',
+        initialUid: 'user-a',
+      );
+      final cloud = FakeDropCloudDataSource();
+      final local = FakeDropLocalDataSource();
+      final container = ProviderContainer(
+        overrides: [
+          authServiceProvider.overrideWithValue(auth),
+          dropCloudDataSourceProvider.overrideWithValue(cloud),
+          dropLocalDataSourceProvider.overrideWithValue(local),
+        ],
+      );
+      addTearDown(() {
+        container.dispose();
+        auth.dispose();
+      });
+      final router = container.read(appRouterProvider);
+      router.go('/create');
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const MemoryDropApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(
+        find.widgetWithText(FilledButton, 'Создать воспоминание'),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Заполните это поле'), findsNWidgets(3));
+
+      await tester.enterText(find.byKey(const Key('create_title')), 'A memory');
+      await tester.enterText(
+        find.byKey(const Key('create_message')),
+        'A private message',
+      );
+      await tester.enterText(
+        find.byKey(const Key('create_location')),
+        'Almaty',
+      );
+      await tester.ensureVisible(
+        find.widgetWithText(FilledButton, 'Создать воспоминание'),
+      );
+      cloud.createError = FirebaseException(
+        plugin: 'cloud_firestore',
+        code: 'permission-denied',
+        message: 'RAW FIRESTORE ERROR',
+      );
+      await tester.tap(
+        find.widgetWithText(FilledButton, 'Создать воспоминание'),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.text(
+          'Не удалось сохранить воспоминание. Проверьте соединение и повторите попытку.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('RAW FIRESTORE ERROR'), findsNothing);
+
+      cloud.createError = null;
+      await tester.tap(
+        find.widgetWithText(FilledButton, 'Создать воспоминание'),
+      );
+      await tester.pumpAndSettle();
+
+      expect(router.routeInformationProvider.value.uri.path, '/drops');
+      expect(find.text('A memory'), findsOneWidget);
+      final created = cloud.find('user-a', 'drop-1');
+      expect(created?.message, 'A private message');
+      expect(cloud.find('user-b', 'drop-1'), isNull);
+
+      await tester.tap(find.text('A memory'));
+      await tester.pumpAndSettle();
+      expect(find.byType(DropDetailsScreen), findsOneWidget);
+      expect(find.text('A private message'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byType(AnimatedFavoriteButton));
+      await tester.pumpAndSettle();
+      expect(cloud.find('user-a', 'drop-1')?.isFavorite, isTrue);
+
+      router.go('/profile');
+      await tester.pumpAndSettle();
+      expect(find.text('1'), findsNWidgets(2));
+      expect(find.text('0'), findsOneWidget);
+
+      router.go('/drops');
+      await tester.pumpAndSettle();
+
+      auth.setUser(null);
+      await tester.pumpAndSettle();
+      expect(find.byType(AuthRequiredView), findsOneWidget);
+      expect(find.text('A memory'), findsNothing);
+
+      auth.setUser('b@example.com', uid: 'user-b');
+      await tester.pumpAndSettle();
+      expect(find.text('A memory'), findsNothing);
+      expect(container.read(dropsProvider).value, isEmpty);
+    },
+  );
+}

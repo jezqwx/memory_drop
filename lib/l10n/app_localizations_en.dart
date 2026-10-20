@@ -10,6 +10,20 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get signInToViewDrops => 'Sign in to see your memories.';
+
+  @override
+  String get signInToCreateDrop => 'Sign in to create a memory.';
+
+  @override
+  String get favoriteUpdateError =>
+      'Could not update favorites. Please try again.';
+
+  @override
+  String get createDropError =>
+      'Could not save the memory. Check your connection and try again.';
+
+  @override
   String get emailLabel => 'Email';
 
   @override

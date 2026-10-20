@@ -14,7 +14,7 @@ class _TestDropsNotifier extends DropsNotifier {
   @override
   Future<List<MemoryDrop>> build() async => const [
     MemoryDrop(
-      id: 2,
+      id: '2',
       title: 'Воспоминание об университете',
       location: 'AlmaU',
       locked: false,

@@ -3,8 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The only user data needed by the presentation layer.
 class AuthUser {
-  const AuthUser({required this.email});
+  const AuthUser({required this.uid, required this.email});
 
+  final String uid;
   final String? email;
 }
 
@@ -26,7 +27,7 @@ class FirebaseAuthService implements AuthService {
 
   @override
   Stream<AuthUser?> authStateChanges() => _auth.authStateChanges().map(
-    (user) => user == null ? null : AuthUser(email: user.email),
+    (user) => user == null ? null : AuthUser(uid: user.uid, email: user.email),
   );
 
   @override
