@@ -38,6 +38,8 @@
   "createDrop": "Create memory",
   "create": "Create",
   "myMemories": "My memories",
+  "navigationMemories": "Memories",
+  "navigationMemoriesCompact": "Mine",
   "profile": "Profile",
   "loginTitle": "Profile sign in",
   "loginDescription": "Sign in with your email and password to view your profile.",
@@ -54,7 +56,7 @@
   "available": "Available",
 
   "dropLockedTitle": "This memory is still locked",
-  "dropLockedText": "To unlock this memory, you need to be near this place.",
+  "dropLockedText": "The contents of this memory are hidden.",
   "dropAvailableTitle": "Memory available",
   "dropAvailableText": "This memory can already be opened.",
 
@@ -71,16 +73,20 @@
   "russian": "Русский",
   "english": "English",
 
-  "homeHeroDescription": "Create a hidden message and return to it later.",
+  "homeHeroDescription": "Keep meaningful words and revisit them whenever you like.",
 "quickActions": "Quick actions",
 "createDropSubtitle": "Leave a new memory",
 "myMemoriesSubtitle": "View saved memories",
 "profileSubtitle": "Activity and memories",
 
 "createDescription": "Write what you want to leave as a memory.",
-"locationComingSoon": "Will be added later",
-"createMemoryButton": "Create memory",
-"createMemoryComingSoon": "Memory creation will be added later",
+"createMemoryButton": "Save memory",
+"homeMomentsTitle": "Keep your moments",
+"homeMomentsSubtitle": "Places change. Your memories stay with you.",
+"recentMemories": "Recent memories",
+"viewAll": "View all",
+"favoritesCount": "Favorites",
+"profileStats": "Your memories",
 
 "memoriesCount": "Memories",
 "openedCount": "Opened",

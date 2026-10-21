@@ -13,10 +13,12 @@ class ThemeSettingsScreen extends ConsumerWidget {
     final themeAsync = ref.watch(themeProvider);
     final currentTheme = themeAsync.value ?? ThemeMode.system;
     final strings = AppLocalizations.of(context)!;
+    final colors = Theme.of(context).colorScheme;
 
     return Scaffold(
       appBar: AppBar(title: Text(strings.theme)),
       body: AdaptiveContent(
+        maxWidth: 700,
         child: RadioGroup<ThemeMode>(
           groupValue: currentTheme,
           onChanged: (value) {
@@ -25,20 +27,43 @@ class ThemeSettingsScreen extends ConsumerWidget {
             }
           },
           child: ListView(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
             children: [
-              RadioListTile<ThemeMode>(
-                title: Text(strings.systemTheme),
-                subtitle: Text(strings.themeSystemSubtitle),
-                value: ThemeMode.system,
+              Card(
+                child: RadioListTile<ThemeMode>(
+                  title: Text(strings.systemTheme),
+                  subtitle: Text(strings.themeSystemSubtitle),
+                  secondary: Icon(
+                    Icons.brightness_auto_outlined,
+                    color: colors.secondary,
+                  ),
+                  activeColor: colors.secondary,
+                  value: ThemeMode.system,
+                ),
               ),
-              RadioListTile<ThemeMode>(
-                title: Text(strings.lightTheme),
-                value: ThemeMode.light,
+              const SizedBox(height: 12),
+              Card(
+                child: RadioListTile<ThemeMode>(
+                  title: Text(strings.lightTheme),
+                  secondary: Icon(
+                    Icons.light_mode_outlined,
+                    color: colors.secondary,
+                  ),
+                  activeColor: colors.secondary,
+                  value: ThemeMode.light,
+                ),
               ),
-              RadioListTile<ThemeMode>(
-                title: Text(strings.darkTheme),
-                value: ThemeMode.dark,
+              const SizedBox(height: 12),
+              Card(
+                child: RadioListTile<ThemeMode>(
+                  title: Text(strings.darkTheme),
+                  secondary: Icon(
+                    Icons.dark_mode_outlined,
+                    color: colors.secondary,
+                  ),
+                  activeColor: colors.secondary,
+                  value: ThemeMode.dark,
+                ),
               ),
             ],
           ),

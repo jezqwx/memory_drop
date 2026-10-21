@@ -38,6 +38,8 @@
   "createDrop": "Создать воспоминание",
   "create": "Создать",
   "myMemories": "Мои воспоминания",
+  "navigationMemories": "Воспоминания",
+  "navigationMemoriesCompact": "Мои",
   "profile": "Профиль",
   "loginTitle": "Вход в профиль",
   "loginDescription": "Войдите с помощью электронной почты и пароля.",
@@ -54,7 +56,7 @@
   "available": "Доступно",
 
   "dropLockedTitle": "Это воспоминание пока закрыто",
-  "dropLockedText": "Чтобы открыть воспоминание, нужно находиться рядом с этим местом.",
+  "dropLockedText": "Содержимое этого воспоминания скрыто.",
   "dropAvailableTitle": "Воспоминание доступно",
   "dropAvailableText": "Это воспоминание уже можно открыть.",
 
@@ -71,16 +73,20 @@
   "russian": "Русский",
   "english": "English",
 
-  "homeHeroDescription": "Создай скрытое послание и вернись к нему позже.",
+  "homeHeroDescription": "Сохраните важные слова и возвращайтесь к ним в любое время.",
 "quickActions": "Быстрые действия",
 "createDropSubtitle": "Оставить новое воспоминание",
 "myMemoriesSubtitle": "Просмотреть сохраненные воспоминания",
 "profileSubtitle": "Активность и воспоминания",
 
 "createDescription": "Напишите то, что хотите оставить на память.",
-"locationComingSoon": "Будет добавлено позже",
-"createMemoryButton": "Создать воспоминание",
-"createMemoryComingSoon": "Создание воспоминания будет добавлено позже",
+"createMemoryButton": "Сохранить воспоминание",
+"homeMomentsTitle": "Сохраняйте моменты",
+"homeMomentsSubtitle": "Места меняются. Воспоминания остаются с вами.",
+"recentMemories": "Недавние воспоминания",
+"viewAll": "Все",
+"favoritesCount": "Избранное",
+"profileStats": "Ваши воспоминания",
 
 "memoriesCount": "Воспоминания",
 "openedCount": "Открыто",

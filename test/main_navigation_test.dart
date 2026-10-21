@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:memory_drop/app.dart';
@@ -23,6 +24,64 @@ class _TestDropsNotifier extends DropsNotifier {
 }
 
 void main() {
+  for (final width in [320.0, 390.0, 412.0, 600.0]) {
+    for (final language in ['ru', 'en']) {
+      for (final textScale in width == 320 ? [1.0] : [1.0, 1.3]) {
+        testWidgets(
+          'Подписи навигации в одну строку: $width, $language, $textScale',
+          (tester) async {
+            await tester.binding.setSurfaceSize(Size(width, 844));
+            addTearDown(() => tester.binding.setSurfaceSize(null));
+            tester.binding.platformDispatcher.textScaleFactorTestValue =
+                textScale;
+            addTearDown(
+              tester.binding.platformDispatcher.clearTextScaleFactorTestValue,
+            );
+            SharedPreferences.setMockInitialValues({'language_code': language});
+            final auth = FakeAuthService();
+            addTearDown(auth.dispose);
+            final container = ProviderContainer(
+              overrides: [authServiceProvider.overrideWithValue(auth)],
+            );
+            addTearDown(container.dispose);
+
+            await tester.pumpWidget(
+              UncontrolledProviderScope(
+                container: container,
+                child: const MemoryDropApp(),
+              ),
+            );
+            await tester.pumpAndSettle();
+
+            final bar = find.byType(NavigationBar);
+            expect(bar, findsOneWidget);
+            final destinations = tester.widget<NavigationBar>(bar).destinations;
+            expect(destinations, hasLength(4));
+            for (final destination in destinations) {
+              final label = (destination as NavigationDestination).label;
+              final text = find.descendant(of: bar, matching: find.text(label));
+              final paragraph =
+                  tester.renderObject(text.first) as RenderParagraph;
+              final singleLine = TextPainter(
+                text: paragraph.text,
+                textDirection: paragraph.textDirection,
+                textScaler: paragraph.textScaler,
+              )..layout();
+              expect(
+                paragraph.size.height,
+                lessThan(singleLine.height + 1),
+                reason:
+                    '$width $language: $label, rendered ${paragraph.size}, single ${singleLine.size}',
+              );
+              singleLine.dispose();
+            }
+            expect(tester.takeException(), isNull);
+          },
+        );
+      }
+    }
+  }
+
   testWidgets(
     'Вкладки сохраняют состояние, детали и настройки открываются поверх',
     (tester) async {
@@ -48,12 +107,14 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      Future<void> openTab(String label, int index) async {
+      Future<void> openTab(int index) async {
         await tester.tap(
-          find.descendant(
-            of: find.byType(NavigationBar),
-            matching: find.text(label),
-          ),
+          find
+              .descendant(
+                of: find.byType(NavigationBar),
+                matching: find.byType(NavigationDestination),
+              )
+              .at(index),
         );
         await tester.pumpAndSettle();
         expect(
@@ -64,15 +125,15 @@ void main() {
         );
       }
 
-      await openTab('Мои воспоминания', 1);
+      await openTab(1);
       await tester.enterText(find.byType(TextField), 'уни');
       await tester.pump(const Duration(milliseconds: 550));
       await tester.pumpAndSettle();
 
-      await openTab('Создать', 2);
-      await openTab('Профиль', 3);
-      await openTab('Главная', 0);
-      await openTab('Мои воспоминания', 1);
+      await openTab(2);
+      await openTab(3);
+      await openTab(0);
+      await openTab(1);
       expect(
         tester.widget<TextField>(find.byType(TextField)).controller!.text,
         'уни',
@@ -88,7 +149,7 @@ void main() {
         1,
       );
 
-      await openTab('Главная', 0);
+      await openTab(0);
       await tester.tap(find.byIcon(Icons.settings_outlined));
       await tester.pumpAndSettle();
       expect(find.text('Настройки'), findsOneWidget);

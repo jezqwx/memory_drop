@@ -115,6 +115,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get myMemories => 'My memories';
 
   @override
+  String get navigationMemories => 'Memories';
+
+  @override
+  String get navigationMemoriesCompact => 'Mine';
+
+  @override
   String get profile => 'Profile';
 
   @override
@@ -158,8 +164,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dropLockedTitle => 'This memory is still locked';
 
   @override
-  String get dropLockedText =>
-      'To unlock this memory, you need to be near this place.';
+  String get dropLockedText => 'The contents of this memory are hidden.';
 
   @override
   String get dropAvailableTitle => 'Memory available';
@@ -199,7 +204,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeHeroDescription =>
-      'Create a hidden message and return to it later.';
+      'Keep meaningful words and revisit them whenever you like.';
 
   @override
   String get quickActions => 'Quick actions';
@@ -217,13 +222,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createDescription => 'Write what you want to leave as a memory.';
 
   @override
-  String get locationComingSoon => 'Will be added later';
+  String get createMemoryButton => 'Save memory';
 
   @override
-  String get createMemoryButton => 'Create memory';
+  String get homeMomentsTitle => 'Keep your moments';
 
   @override
-  String get createMemoryComingSoon => 'Memory creation will be added later';
+  String get homeMomentsSubtitle =>
+      'Places change. Your memories stay with you.';
+
+  @override
+  String get recentMemories => 'Recent memories';
+
+  @override
+  String get viewAll => 'View all';
+
+  @override
+  String get favoritesCount => 'Favorites';
+
+  @override
+  String get profileStats => 'Your memories';
 
   @override
   String get memoriesCount => 'Memories';

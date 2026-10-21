@@ -50,7 +50,7 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.tap(
-        find.widgetWithText(FilledButton, 'Создать воспоминание'),
+        find.widgetWithText(FilledButton, 'Сохранить воспоминание'),
       );
       await tester.pumpAndSettle();
       expect(find.text('Заполните это поле'), findsNWidgets(3));
@@ -65,7 +65,7 @@ void main() {
         'Almaty',
       );
       await tester.ensureVisible(
-        find.widgetWithText(FilledButton, 'Создать воспоминание'),
+        find.widgetWithText(FilledButton, 'Сохранить воспоминание'),
       );
       cloud.readError = FirebaseException(
         plugin: 'cloud_firestore',
@@ -73,7 +73,7 @@ void main() {
         message: 'RAW OFFLINE ERROR',
       );
       await tester.tap(
-        find.widgetWithText(FilledButton, 'Создать воспоминание'),
+        find.widgetWithText(FilledButton, 'Сохранить воспоминание'),
       );
       await tester.pumpAndSettle();
       expect(
@@ -90,7 +90,7 @@ void main() {
         message: 'RAW FIRESTORE ERROR',
       );
       await tester.tap(
-        find.widgetWithText(FilledButton, 'Создать воспоминание'),
+        find.widgetWithText(FilledButton, 'Сохранить воспоминание'),
       );
       await tester.pumpAndSettle();
       expect(
@@ -103,7 +103,7 @@ void main() {
 
       cloud.createError = null;
       await tester.tap(
-        find.widgetWithText(FilledButton, 'Создать воспоминание'),
+        find.widgetWithText(FilledButton, 'Сохранить воспоминание'),
       );
       await tester.pumpAndSettle();
 
@@ -117,6 +117,16 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(DropDetailsScreen), findsOneWidget);
       expect(find.text('A private message'), findsOneWidget);
+      final date = MaterialLocalizations.of(
+        tester.element(find.byType(DropDetailsScreen)),
+      ).formatMediumDate(DateTime.utc(2026, 10, 20));
+      expect(find.text(date), findsOneWidget);
+      await tester.tap(find.byType(AnimatedFavoriteButton));
+      await tester.pumpAndSettle();
+      expect(cloud.find('user-a', 'drop-1')?.isFavorite, isTrue);
+      await tester.tap(find.byType(AnimatedFavoriteButton));
+      await tester.pumpAndSettle();
+      expect(cloud.find('user-a', 'drop-1')?.isFavorite, isFalse);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
 
@@ -149,7 +159,7 @@ void main() {
       router.go('/profile');
       await tester.pumpAndSettle();
       expect(find.text('1'), findsNWidgets(2));
-      expect(find.text('0'), findsOneWidget);
+      expect(find.text('0'), findsNWidgets(2));
 
       router.go('/drops');
       await tester.pumpAndSettle();

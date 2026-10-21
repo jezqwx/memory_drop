@@ -4,8 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../providers/auth_provider.dart';
-import '../widgets/adaptive_content.dart';
 import '../widgets/auth_error_message.dart';
+import '../widgets/auth_panel.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
   const RegisterScreen({super.key});
@@ -43,7 +43,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       setState(() => _error = strings.passwordsDoNotMatch);
       return;
     }
-
     setState(() {
       _isSubmitting = true;
       _error = null;
@@ -63,98 +62,72 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: AppBar(title: Text(strings.registerTitle)),
-      body: AdaptiveContent(
-        maxWidth: 500,
-        child: LayoutBuilder(
-          builder: (context, constraints) => SingleChildScrollView(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: constraints.maxHeight),
-              child: Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const Icon(Icons.person_add_alt_1_rounded, size: 56),
-                      const SizedBox(height: 16),
-                      Text(
-                        strings.registerDescription,
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: 24),
-                      TextField(
-                        key: const Key('register_email'),
-                        controller: _emailController,
-                        keyboardType: TextInputType.emailAddress,
-                        autofillHints: const [AutofillHints.email],
-                        textInputAction: TextInputAction.next,
-                        enabled: !_isSubmitting,
-                        decoration: InputDecoration(
-                          labelText: strings.emailLabel,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      TextField(
-                        key: const Key('register_password'),
-                        controller: _passwordController,
-                        obscureText: true,
-                        autofillHints: const [AutofillHints.newPassword],
-                        textInputAction: TextInputAction.next,
-                        enabled: !_isSubmitting,
-                        decoration: InputDecoration(
-                          labelText: strings.passwordLabel,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      TextField(
-                        key: const Key('register_confirm_password'),
-                        controller: _confirmPasswordController,
-                        obscureText: true,
-                        textInputAction: TextInputAction.done,
-                        onSubmitted: (_) => _register(),
-                        enabled: !_isSubmitting,
-                        decoration: InputDecoration(
-                          labelText: strings.confirmPasswordLabel,
-                        ),
-                      ),
-                      if (_error != null) ...[
-                        const SizedBox(height: 12),
-                        Text(
-                          _error!,
-                          style: TextStyle(
-                            color: Theme.of(context).colorScheme.error,
-                          ),
-                        ),
-                      ],
-                      const SizedBox(height: 24),
-                      FilledButton(
-                        onPressed: _isSubmitting ? null : _register,
-                        child: _isSubmitting
-                            ? const SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : Text(strings.createAccount),
-                      ),
-                      const SizedBox(height: 8),
-                      TextButton(
-                        onPressed: _isSubmitting
-                            ? null
-                            : () => context.go('/login'),
-                        child: Text(strings.haveAccountSignIn),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+      body: AuthPanel(
+        title: strings.registerTitle,
+        subtitle: strings.registerDescription,
+        children: [
+          TextField(
+            key: const Key('register_email'),
+            controller: _emailController,
+            keyboardType: TextInputType.emailAddress,
+            autofillHints: const [AutofillHints.email],
+            textInputAction: TextInputAction.next,
+            enabled: !_isSubmitting,
+            decoration: InputDecoration(
+              labelText: strings.emailLabel,
+              prefixIcon: const Icon(Icons.mail_outline_rounded),
             ),
           ),
-        ),
+          const SizedBox(height: 14),
+          TextField(
+            key: const Key('register_password'),
+            controller: _passwordController,
+            obscureText: true,
+            autofillHints: const [AutofillHints.newPassword],
+            textInputAction: TextInputAction.next,
+            enabled: !_isSubmitting,
+            decoration: InputDecoration(
+              labelText: strings.passwordLabel,
+              prefixIcon: const Icon(Icons.lock_outline_rounded),
+            ),
+          ),
+          const SizedBox(height: 14),
+          TextField(
+            key: const Key('register_confirm_password'),
+            controller: _confirmPasswordController,
+            obscureText: true,
+            textInputAction: TextInputAction.done,
+            onSubmitted: (_) => _register(),
+            enabled: !_isSubmitting,
+            decoration: InputDecoration(
+              labelText: strings.confirmPasswordLabel,
+              prefixIcon: const Icon(Icons.verified_user_outlined),
+            ),
+          ),
+          if (_error != null) ...[
+            const SizedBox(height: 14),
+            Text(
+              _error!,
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+          ],
+          const SizedBox(height: 22),
+          FilledButton(
+            onPressed: _isSubmitting ? null : _register,
+            child: _isSubmitting
+                ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : Text(strings.createAccount),
+          ),
+          const SizedBox(height: 8),
+          TextButton(
+            onPressed: _isSubmitting ? null : () => context.go('/login'),
+            child: Text(strings.haveAccountSignIn),
+          ),
+        ],
       ),
     );
   }

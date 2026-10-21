@@ -12,12 +12,13 @@ class LanguageSettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final languageAsync = ref.watch(languageProvider);
     final currentLanguage = languageAsync.value ?? 'ru';
-
     final strings = AppLocalizations.of(context)!;
+    final colors = Theme.of(context).colorScheme;
 
     return Scaffold(
       appBar: AppBar(title: Text(strings.language)),
       body: AdaptiveContent(
+        maxWidth: 700,
         child: RadioGroup<String>(
           groupValue: currentLanguage,
           onChanged: (value) {
@@ -26,10 +27,31 @@ class LanguageSettingsScreen extends ConsumerWidget {
             }
           },
           child: ListView(
-            padding: const EdgeInsets.all(20),
-            children: const [
-              RadioListTile<String>(title: Text('Русский'), value: 'ru'),
-              RadioListTile<String>(title: Text('English'), value: 'en'),
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+            children: [
+              Card(
+                child: RadioListTile<String>(
+                  title: Text(strings.russian),
+                  secondary: Icon(
+                    Icons.translate_rounded,
+                    color: colors.secondary,
+                  ),
+                  activeColor: colors.secondary,
+                  value: 'ru',
+                ),
+              ),
+              const SizedBox(height: 12),
+              Card(
+                child: RadioListTile<String>(
+                  title: Text(strings.english),
+                  secondary: Icon(
+                    Icons.language_rounded,
+                    color: colors.secondary,
+                  ),
+                  activeColor: colors.secondary,
+                  value: 'en',
+                ),
+              ),
             ],
           ),
         ),

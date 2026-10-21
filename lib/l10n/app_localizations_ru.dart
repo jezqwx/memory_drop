@@ -116,6 +116,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get myMemories => 'Мои воспоминания';
 
   @override
+  String get navigationMemories => 'Воспоминания';
+
+  @override
+  String get navigationMemoriesCompact => 'Мои';
+
+  @override
   String get profile => 'Профиль';
 
   @override
@@ -159,8 +165,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get dropLockedTitle => 'Это воспоминание пока закрыто';
 
   @override
-  String get dropLockedText =>
-      'Чтобы открыть воспоминание, нужно находиться рядом с этим местом.';
+  String get dropLockedText => 'Содержимое этого воспоминания скрыто.';
 
   @override
   String get dropAvailableTitle => 'Воспоминание доступно';
@@ -200,7 +205,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get homeHeroDescription =>
-      'Создай скрытое послание и вернись к нему позже.';
+      'Сохраните важные слова и возвращайтесь к ним в любое время.';
 
   @override
   String get quickActions => 'Быстрые действия';
@@ -218,14 +223,26 @@ class AppLocalizationsRu extends AppLocalizations {
   String get createDescription => 'Напишите то, что хотите оставить на память.';
 
   @override
-  String get locationComingSoon => 'Будет добавлено позже';
+  String get createMemoryButton => 'Сохранить воспоминание';
 
   @override
-  String get createMemoryButton => 'Создать воспоминание';
+  String get homeMomentsTitle => 'Сохраняйте моменты';
 
   @override
-  String get createMemoryComingSoon =>
-      'Создание воспоминания будет добавлено позже';
+  String get homeMomentsSubtitle =>
+      'Места меняются. Воспоминания остаются с вами.';
+
+  @override
+  String get recentMemories => 'Недавние воспоминания';
+
+  @override
+  String get viewAll => 'Все';
+
+  @override
+  String get favoritesCount => 'Избранное';
+
+  @override
+  String get profileStats => 'Ваши воспоминания';
 
   @override
   String get memoriesCount => 'Воспоминания';

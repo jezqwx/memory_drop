@@ -1,115 +1,156 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../providers/auth_provider.dart';
+import '../providers/drop_providers.dart';
 import '../widgets/adaptive_content.dart';
+import '../widgets/memory_card.dart';
+import '../widgets/memory_hero.dart';
+import '../widgets/section_header.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final strings = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final auth = ref.watch(authStateProvider);
+    final dropsState = ref.watch(dropsProvider);
+    final heroForeground = theme.brightness == Brightness.dark
+        ? Colors.white
+        : colors.onSurface;
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          strings.homeTitle,
-          style: const TextStyle(fontWeight: FontWeight.w700),
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.auto_awesome_rounded, color: colors.secondary, size: 26),
+            const SizedBox(width: 10),
+            Flexible(
+              child: Text(
+                strings.appName,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
         ),
         actions: [
           IconButton(
             icon: const Icon(Icons.settings_outlined),
-            onPressed: () {
-              context.push('/settings');
-            },
+            tooltip: strings.settings,
+            onPressed: () => context.push('/settings'),
           ),
           const SizedBox(width: 8),
         ],
       ),
       body: AdaptiveContent(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
           children: [
-            Container(
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF6C63FF), Color(0xFF8B7CFF)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.circular(28),
-              ),
+            MemoryHero(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(
-                    Icons.auto_awesome_outlined,
-                    color: Colors.white,
-                    size: 32,
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.13),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Icon(
+                      Icons.wb_twilight_outlined,
+                      color: heroForeground,
+                    ),
                   ),
-                  const SizedBox(height: 28),
+                  const SizedBox(height: 26),
                   Text(
-                    strings.homeSubtitle,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 30,
-                      height: 1.1,
-                      fontWeight: FontWeight.w700,
+                    strings.homeMomentsTitle,
+                    style: theme.textTheme.headlineMedium?.copyWith(
+                      color: heroForeground,
+                      fontWeight: FontWeight.w800,
+                      height: 1.08,
                     ),
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    strings.homeHeroDescription,
-                    style: const TextStyle(
-                      color: Colors.white70,
-                      fontSize: 15,
-                      height: 1.4,
+                    strings.homeMomentsSubtitle,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: heroForeground.withValues(alpha: 0.78),
+                      height: 1.45,
                     ),
+                  ),
+                  const SizedBox(height: 26),
+                  FilledButton.icon(
+                    onPressed: () => context.go('/create'),
+                    icon: const Icon(Icons.add_rounded),
+                    label: Text(strings.createDrop),
                   ),
                 ],
               ),
             ),
             const SizedBox(height: 28),
-
-            Text(
-              strings.quickActions,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+            SectionHeader(
+              title: strings.recentMemories,
+              actionLabel: strings.viewAll,
+              onAction: () => context.go('/drops'),
             ),
-
-            const SizedBox(height: 14),
-
-            _ActionCard(
-              icon: Icons.add_location_alt_outlined,
-              title: strings.createDrop,
-              subtitle: strings.createDropSubtitle,
-              onTap: () {
-                context.go('/create');
-              },
-            ),
-
             const SizedBox(height: 12),
-
-            _ActionCard(
-              icon: Icons.inventory_2_outlined,
-              title: strings.myMemories,
-              subtitle: strings.myMemoriesSubtitle,
-              onTap: () {
-                context.go('/drops');
-              },
-            ),
-
-            const SizedBox(height: 12),
-
-            _ActionCard(
-              icon: Icons.person_outline,
-              title: strings.profile,
-              subtitle: strings.profileSubtitle,
-              onTap: () {
-                context.go('/profile');
-              },
-            ),
+            if (auth.isLoading)
+              const Center(
+                child: Padding(
+                  padding: EdgeInsets.all(24),
+                  child: CircularProgressIndicator(),
+                ),
+              )
+            else if (auth.value == null)
+              _HomeNote(
+                icon: Icons.lock_outline_rounded,
+                message: strings.signInToViewDrops,
+                action: strings.signIn,
+                onAction: () => context.go('/login'),
+              )
+            else
+              dropsState.when(
+                skipLoadingOnRefresh: false,
+                skipLoadingOnReload: false,
+                loading: () => const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(24),
+                    child: CircularProgressIndicator(),
+                  ),
+                ),
+                error: (_, _) => _HomeNote(
+                  icon: Icons.cloud_off_outlined,
+                  message: strings.loadError,
+                  action: strings.retry,
+                  onAction: () => ref.invalidate(dropsProvider),
+                ),
+                data: (drops) => drops.isEmpty
+                    ? _HomeNote(
+                        icon: Icons.auto_awesome_outlined,
+                        message: strings.noMemories,
+                      )
+                    : Column(
+                        children: [
+                          for (final drop in drops.take(3))
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 12),
+                              child: MemoryCard(
+                                drop: drop,
+                                compact: true,
+                                onTap: () => context.push('/drops/${drop.id}'),
+                              ),
+                            ),
+                        ],
+                      ),
+              ),
           ],
         ),
       ),
@@ -117,67 +158,37 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-class _ActionCard extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-
-  const _ActionCard({
+class _HomeNote extends StatelessWidget {
+  const _HomeNote({
     required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
+    required this.message,
+    this.action,
+    this.onAction,
   });
+
+  final IconData icon;
+  final String message;
+  final String? action;
+  final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(24),
-      onTap: onTap,
-      child: Ink(
-        padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface,
-          borderRadius: BorderRadius.circular(24),
-        ),
+    final colors = Theme.of(context).colorScheme;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
         child: Row(
           children: [
-            Container(
-              width: 52,
-              height: 52,
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.primaryContainer,
-                borderRadius: BorderRadius.circular(18),
-              ),
-              child: Icon(
-                icon,
-                color: Theme.of(context).colorScheme.onPrimaryContainer,
-              ),
-            ),
-            const SizedBox(width: 16),
+            Icon(icon, color: colors.secondary),
+            const SizedBox(width: 14),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    subtitle,
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
+              child: Text(
+                message,
+                style: TextStyle(color: colors.onSurfaceVariant),
               ),
             ),
-            const Icon(Icons.arrow_forward_ios_rounded, size: 16),
+            if (action != null && onAction != null)
+              TextButton(onPressed: onAction, child: Text(action!)),
           ],
         ),
       ),

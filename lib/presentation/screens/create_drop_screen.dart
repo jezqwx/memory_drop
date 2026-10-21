@@ -58,13 +58,9 @@ class _CreateDropScreenState extends ConsumerState<CreateDropScreen> {
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context)!;
     final auth = ref.watch(authStateProvider);
+    final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          strings.createDrop,
-          style: const TextStyle(fontWeight: FontWeight.w700),
-        ),
-      ),
+      appBar: AppBar(title: Text(strings.create)),
       body: auth.isLoading
           ? const Center(child: CircularProgressIndicator())
           : auth.value == null
@@ -73,97 +69,101 @@ class _CreateDropScreenState extends ConsumerState<CreateDropScreen> {
               child: Form(
                 key: _formKey,
                 child: ListView(
-                  padding: const EdgeInsets.all(20),
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
                   children: [
                     Text(
                       strings.createDrop,
-                      style: const TextStyle(
-                        fontSize: 26,
-                        fontWeight: FontWeight.w700,
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
                     const SizedBox(height: 8),
                     Text(
                       strings.createDescription,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
-                    const SizedBox(height: 28),
-                    TextFormField(
-                      key: const Key('create_title'),
-                      controller: _titleController,
-                      enabled: !_isSubmitting,
-                      maxLines: 1,
-                      textInputAction: TextInputAction.next,
-                      validator: (value) =>
-                          value == null || value.trim().isEmpty
-                          ? strings.fieldRequired
-                          : null,
-                      decoration: InputDecoration(
-                        labelText: strings.titleLabel,
-                        prefixIcon: const Icon(Icons.title_rounded),
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    TextFormField(
-                      key: const Key('create_message'),
-                      controller: _messageController,
-                      enabled: !_isSubmitting,
-                      minLines: 3,
-                      maxLines: 5,
-                      validator: (value) =>
-                          value == null || value.trim().isEmpty
-                          ? strings.fieldRequired
-                          : null,
-                      decoration: InputDecoration(
-                        labelText: strings.messageLabel,
-                        alignLabelWithHint: true,
-                        prefixIcon: const Icon(Icons.notes_rounded),
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    TextFormField(
-                      key: const Key('create_location'),
-                      controller: _locationController,
-                      enabled: !_isSubmitting,
-                      maxLines: 1,
-                      textInputAction: TextInputAction.done,
-                      onFieldSubmitted: (_) => _createDrop(),
-                      validator: (value) =>
-                          value == null || value.trim().isEmpty
-                          ? strings.fieldRequired
-                          : null,
-                      decoration: InputDecoration(
-                        labelText: strings.locationLabel,
-                        prefixIcon: const Icon(Icons.location_on_outlined),
+                    const SizedBox(height: 24),
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(20),
+                        child: Column(
+                          children: [
+                            TextFormField(
+                              key: const Key('create_title'),
+                              controller: _titleController,
+                              enabled: !_isSubmitting,
+                              maxLines: 1,
+                              textInputAction: TextInputAction.next,
+                              validator: (value) =>
+                                  value == null || value.trim().isEmpty
+                                  ? strings.fieldRequired
+                                  : null,
+                              decoration: InputDecoration(
+                                labelText: strings.titleLabel,
+                                prefixIcon: const Icon(Icons.title_rounded),
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            TextFormField(
+                              key: const Key('create_location'),
+                              controller: _locationController,
+                              enabled: !_isSubmitting,
+                              maxLines: 1,
+                              textInputAction: TextInputAction.next,
+                              validator: (value) =>
+                                  value == null || value.trim().isEmpty
+                                  ? strings.fieldRequired
+                                  : null,
+                              decoration: InputDecoration(
+                                labelText: strings.locationLabel,
+                                prefixIcon: const Icon(
+                                  Icons.location_on_outlined,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            TextFormField(
+                              key: const Key('create_message'),
+                              controller: _messageController,
+                              enabled: !_isSubmitting,
+                              minLines: 3,
+                              maxLines: 6,
+                              textInputAction: TextInputAction.done,
+                              onFieldSubmitted: (_) => _createDrop(),
+                              validator: (value) =>
+                                  value == null || value.trim().isEmpty
+                                  ? strings.fieldRequired
+                                  : null,
+                              decoration: InputDecoration(
+                                labelText: strings.messageLabel,
+                                alignLabelWithHint: true,
+                                prefixIcon: const Icon(Icons.notes_rounded),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                     if (_error != null) ...[
                       const SizedBox(height: 16),
                       Text(
                         _error!,
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.error,
-                        ),
+                        style: TextStyle(color: theme.colorScheme.error),
                       ),
                     ],
-                    const SizedBox(height: 28),
-                    SizedBox(
-                      height: 54,
-                      child: FilledButton.icon(
-                        onPressed: _isSubmitting ? null : _createDrop,
-                        icon: _isSubmitting
-                            ? const SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : const Icon(Icons.auto_awesome_outlined),
-                        label: Text(strings.createMemoryButton),
-                      ),
+                    const SizedBox(height: 20),
+                    FilledButton.icon(
+                      onPressed: _isSubmitting ? null : _createDrop,
+                      icon: _isSubmitting
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.auto_awesome_outlined),
+                      label: Text(strings.createMemoryButton),
                     ),
                   ],
                 ),

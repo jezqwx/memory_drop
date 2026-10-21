@@ -102,6 +102,11 @@ void main() {
     expect(find.text('user@example.com'), findsOneWidget);
     expect(router.routeInformationProvider.value.uri.path, '/profile');
 
+    await tester.scrollUntilVisible(
+      find.text('Выйти'),
+      180,
+      scrollable: find.byType(Scrollable).last,
+    );
     await tester.tap(find.text('Выйти'));
     await tester.pumpAndSettle();
     expect(auth.signOutCalls, 1);

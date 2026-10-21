@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:memory_drop/app.dart';
 import 'package:memory_drop/core/router/app_router.dart';
 import 'package:memory_drop/domain/entities/memory_drop.dart';
+import 'package:memory_drop/l10n/app_localizations.dart';
 import 'package:memory_drop/presentation/providers/auth_provider.dart';
 import 'package:memory_drop/presentation/providers/drop_providers.dart';
 import 'package:memory_drop/presentation/screens/create_drop_screen.dart';
@@ -39,6 +40,78 @@ class _TestDropsNotifier extends DropsNotifier {
 }
 
 void main() {
+  for (final size in [
+    const Size(390, 844),
+    const Size(412, 915),
+    const Size(768, 1024),
+    const Size(1024, 768),
+    const Size(844, 390),
+  ]) {
+    for (final mode in [ThemeMode.dark, ThemeMode.light]) {
+      for (final language in ['ru', 'en']) {
+        testWidgets(
+          'Основные экраны: ${size.width}x${size.height}, ${mode.name}, $language',
+          (tester) async {
+            await tester.binding.setSurfaceSize(size);
+            addTearDown(() => tester.binding.setSurfaceSize(null));
+            SharedPreferences.setMockInitialValues({
+              'theme_mode': mode.name,
+              'language_code': language,
+            });
+            final auth = FakeAuthService(initialEmail: 'user@example.com');
+            addTearDown(auth.dispose);
+            final container = ProviderContainer(
+              overrides: [
+                dropsProvider.overrideWith(_TestDropsNotifier.new),
+                authServiceProvider.overrideWithValue(auth),
+              ],
+            );
+            addTearDown(container.dispose);
+            final router = container.read(appRouterProvider);
+            router.go('/');
+            await tester.pumpWidget(
+              UncontrolledProviderScope(
+                container: container,
+                child: const MemoryDropApp(),
+              ),
+            );
+            await tester.pumpAndSettle();
+
+            for (final routeAndScreen in <(String, Type)>[
+              ('/', HomeScreen),
+              ('/create', CreateDropScreen),
+              ('/profile', ProfileScreen),
+              ('/drops/2', DropDetailsScreen),
+            ]) {
+              router.go(routeAndScreen.$1);
+              await tester.pumpAndSettle();
+              expect(find.byType(routeAndScreen.$2), findsOneWidget);
+              final context = tester.element(find.byType(routeAndScreen.$2));
+              expect(
+                Theme.of(context).brightness,
+                mode == ThemeMode.dark ? Brightness.dark : Brightness.light,
+              );
+              expect(AppLocalizations.of(context)!.localeName, language);
+              expect(tester.takeException(), isNull);
+            }
+
+            auth.setUser(null);
+            await tester.pump();
+            for (final routeAndScreen in <(String, Type)>[
+              ('/login', LoginScreen),
+              ('/register', RegisterScreen),
+            ]) {
+              router.go(routeAndScreen.$1);
+              await tester.pumpAndSettle();
+              expect(find.byType(routeAndScreen.$2), findsOneWidget);
+              expect(tester.takeException(), isNull);
+            }
+          },
+        );
+      }
+    }
+  }
+
   for (final size in [
     const Size(390, 844),
     const Size(412, 915),
@@ -190,13 +263,10 @@ void main() {
 
     router.go('/drops/2');
     await tester.pumpAndSettle();
-    expect(find.byType(SingleChildScrollView), findsOneWidget);
+    expect(find.byType(ListView), findsOneWidget);
     final scrollable = tester.state<ScrollableState>(find.byType(Scrollable));
     expect(scrollable.position.maxScrollExtent, greaterThan(0));
-    await tester.drag(
-      find.byType(SingleChildScrollView),
-      const Offset(0, -200),
-    );
+    await tester.drag(find.byType(ListView), const Offset(0, -200));
     await tester.pumpAndSettle();
     expect(scrollable.position.pixels, greaterThan(0));
     expect(tester.takeException(), isNull);

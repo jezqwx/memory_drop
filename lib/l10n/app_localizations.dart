@@ -302,6 +302,18 @@ abstract class AppLocalizations {
   /// **'Мои воспоминания'**
   String get myMemories;
 
+  /// No description provided for @navigationMemories.
+  ///
+  /// In ru, this message translates to:
+  /// **'Воспоминания'**
+  String get navigationMemories;
+
+  /// No description provided for @navigationMemoriesCompact.
+  ///
+  /// In ru, this message translates to:
+  /// **'Мои'**
+  String get navigationMemoriesCompact;
+
   /// No description provided for @profile.
   ///
   /// In ru, this message translates to:
@@ -389,7 +401,7 @@ abstract class AppLocalizations {
   /// No description provided for @dropLockedText.
   ///
   /// In ru, this message translates to:
-  /// **'Чтобы открыть воспоминание, нужно находиться рядом с этим местом.'**
+  /// **'Содержимое этого воспоминания скрыто.'**
   String get dropLockedText;
 
   /// No description provided for @dropAvailableTitle.
@@ -467,7 +479,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeHeroDescription.
   ///
   /// In ru, this message translates to:
-  /// **'Создай скрытое послание и вернись к нему позже.'**
+  /// **'Сохраните важные слова и возвращайтесь к ним в любое время.'**
   String get homeHeroDescription;
 
   /// No description provided for @quickActions.
@@ -500,23 +512,47 @@ abstract class AppLocalizations {
   /// **'Напишите то, что хотите оставить на память.'**
   String get createDescription;
 
-  /// No description provided for @locationComingSoon.
-  ///
-  /// In ru, this message translates to:
-  /// **'Будет добавлено позже'**
-  String get locationComingSoon;
-
   /// No description provided for @createMemoryButton.
   ///
   /// In ru, this message translates to:
-  /// **'Создать воспоминание'**
+  /// **'Сохранить воспоминание'**
   String get createMemoryButton;
 
-  /// No description provided for @createMemoryComingSoon.
+  /// No description provided for @homeMomentsTitle.
   ///
   /// In ru, this message translates to:
-  /// **'Создание воспоминания будет добавлено позже'**
-  String get createMemoryComingSoon;
+  /// **'Сохраняйте моменты'**
+  String get homeMomentsTitle;
+
+  /// No description provided for @homeMomentsSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Места меняются. Воспоминания остаются с вами.'**
+  String get homeMomentsSubtitle;
+
+  /// No description provided for @recentMemories.
+  ///
+  /// In ru, this message translates to:
+  /// **'Недавние воспоминания'**
+  String get recentMemories;
+
+  /// No description provided for @viewAll.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все'**
+  String get viewAll;
+
+  /// No description provided for @favoritesCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Избранное'**
+  String get favoritesCount;
+
+  /// No description provided for @profileStats.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ваши воспоминания'**
+  String get profileStats;
 
   /// No description provided for @memoriesCount.
   ///

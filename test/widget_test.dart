@@ -18,6 +18,8 @@ void main() {
 
     await tester.pumpAndSettle();
 
-    expect(find.text('Капсула воспоминаний'), findsOneWidget);
+    expect(find.text('Memory Drop'), findsOneWidget);
+    expect(find.text('Сохраняйте моменты'), findsOneWidget);
+    expect(find.text('Недавние воспоминания'), findsOneWidget);
   });
 }

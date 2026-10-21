@@ -12,42 +12,29 @@ class AnimatedFavoriteButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return IconButton(
       onPressed: onPressed,
-      splashRadius: 24,
       icon: SizedBox(
         width: 30,
         height: 30,
         child: Stack(
           alignment: Alignment.center,
           children: [
-            // Серый контур сердца
-            const Icon(
+            Icon(
               Icons.favorite_border,
               size: 28,
+              color: colors.onSurfaceVariant,
             ),
 
-            // Красное сердце, которое растёт из центра
             TweenAnimationBuilder<double>(
-              tween: Tween<double>(
-                begin: 0,
-                end: isFavorite ? 1 : 0,
-              ),
+              tween: Tween<double>(begin: 0, end: isFavorite ? 1 : 0),
               duration: const Duration(milliseconds: 250),
-              curve: isFavorite
-                  ? Curves.easeOutBack
-                  : Curves.easeInBack,
+              curve: isFavorite ? Curves.easeOutBack : Curves.easeInBack,
               builder: (context, value, child) {
-                return Transform.scale(
-                  scale: value,
-                  child: child,
-                );
+                return Transform.scale(scale: value, child: child);
               },
-              child: const Icon(
-                Icons.favorite,
-                size: 28,
-                color: Colors.red,
-              ),
+              child: Icon(Icons.favorite, size: 28, color: colors.tertiary),
             ),
           ],
         ),
