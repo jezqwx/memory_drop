@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../entities/memory_drop.dart';
 
 abstract class DropRepository {
@@ -8,6 +10,9 @@ abstract class DropRepository {
     required String title,
     required String message,
     required String location,
+    double? latitude,
+    double? longitude,
+    Uint8List? photoBytes,
   });
 
   Future<MemoryDrop> updateFavorite({

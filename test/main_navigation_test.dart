@@ -38,7 +38,7 @@ void main() {
               tester.binding.platformDispatcher.clearTextScaleFactorTestValue,
             );
             SharedPreferences.setMockInitialValues({'language_code': language});
-            final auth = FakeAuthService();
+            final auth = FakeAuthService(initialEmail: 'user@example.com');
             addTearDown(auth.dispose);
             final container = ProviderContainer(
               overrides: [authServiceProvider.overrideWithValue(auth)],
@@ -56,9 +56,10 @@ void main() {
             final bar = find.byType(NavigationBar);
             expect(bar, findsOneWidget);
             final destinations = tester.widget<NavigationBar>(bar).destinations;
-            expect(destinations, hasLength(4));
+            expect(destinations, hasLength(5));
             for (final destination in destinations) {
               final label = (destination as NavigationDestination).label;
+              if (label.isEmpty) continue;
               final text = find.descendant(of: bar, matching: find.text(label));
               final paragraph =
                   tester.renderObject(text.first) as RenderParagraph;
@@ -108,14 +109,18 @@ void main() {
       await tester.pumpAndSettle();
 
       Future<void> openTab(int index) async {
-        await tester.tap(
-          find
-              .descendant(
-                of: find.byType(NavigationBar),
-                matching: find.byType(NavigationDestination),
-              )
-              .at(index),
-        );
+        if (index == 2) {
+          await tester.tap(find.byKey(const Key('create-navigation-button')));
+        } else {
+          await tester.tap(
+            find
+                .descendant(
+                  of: find.byType(NavigationBar),
+                  matching: find.byType(NavigationDestination),
+                )
+                .at(index),
+          );
+        }
         await tester.pumpAndSettle();
         expect(
           tester

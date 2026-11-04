@@ -3,11 +3,15 @@ import 'package:flutter/material.dart';
 class AnimatedFavoriteButton extends StatelessWidget {
   final bool isFavorite;
   final VoidCallback onPressed;
+  final Color? inactiveColor;
+  final Color? activeColor;
 
   const AnimatedFavoriteButton({
     super.key,
     required this.isFavorite,
     required this.onPressed,
+    this.inactiveColor,
+    this.activeColor,
   });
 
   @override
@@ -24,7 +28,7 @@ class AnimatedFavoriteButton extends StatelessWidget {
             Icon(
               Icons.favorite_border,
               size: 28,
-              color: colors.onSurfaceVariant,
+              color: inactiveColor ?? colors.onSurfaceVariant,
             ),
 
             TweenAnimationBuilder<double>(
@@ -34,7 +38,11 @@ class AnimatedFavoriteButton extends StatelessWidget {
               builder: (context, value, child) {
                 return Transform.scale(scale: value, child: child);
               },
-              child: Icon(Icons.favorite, size: 28, color: colors.tertiary),
+              child: Icon(
+                Icons.favorite,
+                size: 28,
+                color: activeColor ?? colors.tertiary,
+              ),
             ),
           ],
         ),

@@ -34,6 +34,8 @@ class DropFirestoreDataSource implements DropCloudDataSource {
     required String title,
     required String message,
     required String location,
+    double? latitude,
+    double? longitude,
   }) async {
     final document = _drops(uid).doc();
     final createdAt = DateTime.now().toUtc();
@@ -41,6 +43,8 @@ class DropFirestoreDataSource implements DropCloudDataSource {
       'title': title,
       'message': message,
       'location': location,
+      'latitude': latitude,
+      'longitude': longitude,
       'locked': false,
       'isFavorite': false,
       'createdAt': Timestamp.fromDate(createdAt),
@@ -50,6 +54,8 @@ class DropFirestoreDataSource implements DropCloudDataSource {
       title: title,
       message: message,
       location: location,
+      latitude: latitude,
+      longitude: longitude,
       locked: false,
       isFavorite: false,
       createdAt: createdAt,
@@ -75,6 +81,8 @@ class DropFirestoreDataSource implements DropCloudDataSource {
       locked: data['locked'] as bool?,
       isFavorite: data['isFavorite'] as bool?,
       createdAt: (data['createdAt'] as Timestamp?)?.toDate(),
+      latitude: (data['latitude'] as num?)?.toDouble(),
+      longitude: (data['longitude'] as num?)?.toDouble(),
     );
   }
 }

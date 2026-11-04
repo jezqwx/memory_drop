@@ -1,4 +1,4 @@
-package com.example.memory_drop
+﻿package com.gulsezim.memorydrop
 
 import io.flutter.embedding.android.FlutterActivity
 

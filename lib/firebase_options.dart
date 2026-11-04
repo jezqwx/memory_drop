@@ -60,7 +60,7 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyBlLR6m3N4rVBvz1TYyuEJm69cUq57b0jA',
-    appId: '1:260895266899:android:2ca0c81bf7c7cbc5774ea6',
+    appId: '1:260895266899:android:182967424802094e774ea6',
     messagingSenderId: '260895266899',
     projectId: 'memorydrop-abc69',
     storageBucket: 'memorydrop-abc69.firebasestorage.app',

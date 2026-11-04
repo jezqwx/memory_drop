@@ -8,12 +8,18 @@ import 'package:memory_drop/l10n/app_localizations.dart';
 import 'package:memory_drop/presentation/providers/auth_provider.dart';
 import 'package:memory_drop/presentation/providers/drop_providers.dart';
 import 'package:memory_drop/presentation/screens/create_drop_screen.dart';
+import 'package:memory_drop/presentation/screens/about_screen.dart';
 import 'package:memory_drop/presentation/screens/drop_details_screen.dart';
+import 'package:memory_drop/presentation/screens/edit_profile_screen.dart';
+import 'package:memory_drop/presentation/screens/help_screen.dart';
 import 'package:memory_drop/presentation/screens/home_screen.dart';
 import 'package:memory_drop/presentation/screens/login_screen.dart';
 import 'package:memory_drop/presentation/screens/my_drops_screen.dart';
+import 'package:memory_drop/presentation/screens/notifications_screen.dart';
+import 'package:memory_drop/presentation/screens/privacy_screen.dart';
 import 'package:memory_drop/presentation/screens/profile_screen.dart';
 import 'package:memory_drop/presentation/screens/register_screen.dart';
+import 'package:memory_drop/presentation/screens/welcome_screen.dart';
 import 'package:memory_drop/presentation/screens/settings_screen.dart';
 import 'package:memory_drop/presentation/screens/theme_settings_screen.dart';
 import 'package:memory_drop/presentation/widgets/adaptive_content.dart';
@@ -79,6 +85,7 @@ void main() {
 
             for (final routeAndScreen in <(String, Type)>[
               ('/', HomeScreen),
+              ('/drops', MyDropsScreen),
               ('/create', CreateDropScreen),
               ('/profile', ProfileScreen),
               ('/drops/2', DropDetailsScreen),
@@ -93,11 +100,31 @@ void main() {
               );
               expect(AppLocalizations.of(context)!.localeName, language);
               expect(tester.takeException(), isNull);
+              if (routeAndScreen.$2 == CreateDropScreen &&
+                  size == const Size(844, 390)) {
+                final list = find.descendant(
+                  of: find.byType(CreateDropScreen),
+                  matching: find.byType(ListView),
+                );
+                final scrollable = tester.state<ScrollableState>(
+                  find
+                      .descendant(of: list, matching: find.byType(Scrollable))
+                      .first,
+                );
+                expect(scrollable.position.maxScrollExtent, greaterThan(0));
+                tester.view.viewInsets = const FakeViewPadding(bottom: 240);
+                await tester.pumpAndSettle();
+                expect(tester.takeException(), isNull);
+                expect(scrollable.position.maxScrollExtent, greaterThan(0));
+                tester.view.resetViewInsets();
+                await tester.pumpAndSettle();
+              }
             }
 
             auth.setUser(null);
             await tester.pump();
             for (final routeAndScreen in <(String, Type)>[
+              ('/welcome', WelcomeScreen),
               ('/login', LoginScreen),
               ('/register', RegisterScreen),
             ]) {
@@ -195,6 +222,11 @@ void main() {
         ('/profile', ProfileScreen),
         ('/drops/2', DropDetailsScreen),
         ('/settings', SettingsScreen),
+        ('/edit-profile', EditProfileScreen),
+        ('/help', HelpScreen),
+        ('/notifications', NotificationsScreen),
+        ('/about', AboutScreen),
+        ('/privacy', PrivacyScreen),
         ('/login', LoginScreen),
         ('/register', RegisterScreen),
       ]) {
@@ -206,7 +238,23 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.byType(routeAndScreen.$2), findsOneWidget);
         if (routeAndScreen.$2 == ProfileScreen) {
-          expect(find.byType(Wrap), findsOneWidget);
+          expect(find.byKey(const Key('profile_stat_total')), findsOneWidget);
+          expect(
+            find.byKey(const Key('profile_stat_favorites')),
+            findsOneWidget,
+          );
+          expect(find.byKey(const Key('profile_stat_open')), findsOneWidget);
+        }
+        if (size == const Size(844, 390) &&
+            (routeAndScreen.$2 == EditProfileScreen ||
+                routeAndScreen.$2 == HelpScreen ||
+                routeAndScreen.$2 == NotificationsScreen ||
+                routeAndScreen.$2 == AboutScreen ||
+                routeAndScreen.$2 == PrivacyScreen)) {
+          final scrollable = tester.state<ScrollableState>(
+            find.byType(Scrollable).first,
+          );
+          expect(scrollable.position.maxScrollExtent, greaterThan(0));
         }
         expect(tester.takeException(), isNull);
       }

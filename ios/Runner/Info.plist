@@ -8,6 +8,12 @@
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
 	<string>Memory Drop</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Show your current position so you can choose a place for your memory.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Choose a photo to save with your memory on this device.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Take a photo to save with your memory on this device.</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>

@@ -6,7 +6,10 @@ import 'package:memory_drop/app.dart';
 import 'package:memory_drop/core/router/app_router.dart';
 import 'package:memory_drop/presentation/providers/auth_provider.dart';
 import 'package:memory_drop/presentation/providers/drop_providers.dart';
+import 'package:memory_drop/presentation/providers/notification_providers.dart';
+import 'package:memory_drop/presentation/services/app_notification_store.dart';
 import 'package:memory_drop/presentation/screens/drop_details_screen.dart';
+import 'package:memory_drop/presentation/screens/notifications_screen.dart';
 import 'package:memory_drop/presentation/widgets/animated_favorite_button.dart';
 import 'package:memory_drop/presentation/widgets/auth_required_view.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -49,6 +52,10 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      await tester.ensureVisible(
+        find.widgetWithText(FilledButton, 'Сохранить воспоминание'),
+      );
+      await tester.pumpAndSettle();
       await tester.tap(
         find.widgetWithText(FilledButton, 'Сохранить воспоминание'),
       );
@@ -67,6 +74,7 @@ void main() {
       await tester.ensureVisible(
         find.widgetWithText(FilledButton, 'Сохранить воспоминание'),
       );
+      await tester.pumpAndSettle();
       cloud.readError = FirebaseException(
         plugin: 'cloud_firestore',
         code: 'unavailable',
@@ -112,6 +120,47 @@ void main() {
       final created = cloud.find('user-a', 'drop-1');
       expect(created?.message, 'A private message');
       expect(cloud.find('user-b', 'drop-1'), isNull);
+      final notifications = container.read(appNotificationStoreProvider);
+      expect(
+        (await notifications.load('user-a')).single.kind,
+        AppNotificationKind.created,
+      );
+      await tester.tap(find.byKey(const Key('drops_notifications')));
+      await tester.pumpAndSettle();
+      expect(find.byType(NotificationsScreen), findsOneWidget);
+      expect(find.text('A memory'), findsOneWidget);
+      await tester.tap(find.text('A memory'));
+      await tester.pumpAndSettle();
+      expect(find.byType(DropDetailsScreen), findsOneWidget);
+      expect((await notifications.load('user-a')).single.isRead, true);
+      router.go('/drops');
+      await tester.pumpAndSettle();
+
+      router.go('/create');
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<TextFormField>(find.byKey(const Key('create_title')))
+            .controller!
+            .text,
+        isEmpty,
+      );
+      expect(
+        tester
+            .widget<TextFormField>(find.byKey(const Key('create_location')))
+            .controller!
+            .text,
+        isEmpty,
+      );
+      expect(
+        tester
+            .widget<TextFormField>(find.byKey(const Key('create_message')))
+            .controller!
+            .text,
+        isEmpty,
+      );
+      router.go('/drops');
+      await tester.pumpAndSettle();
 
       await tester.tap(find.text('A memory'));
       await tester.pumpAndSettle();
@@ -149,18 +198,35 @@ void main() {
       expect(local.getCachedDrops('user-a').single.isFavorite, isFalse);
       expect(local.getPendingFavorites('user-a')['drop-1'], isFalse);
       expect(cloud.find('user-a', 'drop-1')?.isFavorite, isTrue);
+      expect(
+        (await notifications.load('user-a')).first.kind,
+        AppNotificationKind.favoritePending,
+      );
 
       cloud.favoriteError = null;
       await container.read(dropsProvider.notifier).refreshDrops();
       await tester.pumpAndSettle();
       expect(cloud.find('user-a', 'drop-1')?.isFavorite, isFalse);
       expect(local.getPendingFavorites('user-a'), isEmpty);
+      expect(
+        (await notifications.load('user-a')).first.kind,
+        AppNotificationKind.favoriteSynced,
+      );
 
       router.go('/profile');
       await tester.pumpAndSettle();
       expect(find.text('1'), findsNWidgets(2));
-      expect(find.text('0'), findsNWidgets(2));
+      expect(find.text('0'), findsOneWidget);
 
+      router.go('/drops');
+      await tester.pumpAndSettle();
+
+      router.go('/create');
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('create_title')),
+        'Private unfinished draft',
+      );
       router.go('/drops');
       await tester.pumpAndSettle();
 
@@ -173,6 +239,16 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('A memory'), findsNothing);
       expect(container.read(dropsProvider).value, isEmpty);
+      expect(await notifications.load('user-b'), isEmpty);
+      router.go('/create');
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<TextFormField>(find.byKey(const Key('create_title')))
+            .controller!
+            .text,
+        isEmpty,
+      );
     },
   );
 }

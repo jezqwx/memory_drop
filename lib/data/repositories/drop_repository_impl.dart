@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:firebase_core/firebase_core.dart';
 
@@ -26,8 +27,27 @@ class DropRepositoryImpl implements DropRepository {
           .getDrops(uid)
           .timeout(remoteTimeout);
       final synced = await _syncPendingFavorites(uid, remote);
-      await localDataSource.saveDrops(uid, synced);
-      return synced.map((model) => model.toEntity()).toList();
+      final cachedById = {
+        for (final drop in localDataSource.getCachedDrops(uid)) drop.id: drop,
+      };
+      final withLocalPhotos = synced
+          .map(
+            (drop) => MemoryDropModel(
+              id: drop.id,
+              title: drop.title,
+              message: drop.message,
+              location: drop.location,
+              locked: drop.locked,
+              isFavorite: drop.isFavorite,
+              createdAt: drop.createdAt,
+              latitude: drop.latitude,
+              longitude: drop.longitude,
+              localPhotoBase64: cachedById[drop.id]?.localPhotoBase64,
+            ),
+          )
+          .toList();
+      await localDataSource.saveDrops(uid, withLocalPhotos);
+      return withLocalPhotos.map((model) => model.toEntity()).toList();
     } catch (error) {
       if (!_isOfflineError(error) || !localDataSource.hasCache(uid)) rethrow;
       return _overlayPendingFavorites(
@@ -43,6 +63,9 @@ class DropRepositoryImpl implements DropRepository {
     required String title,
     required String message,
     required String location,
+    double? latitude,
+    double? longitude,
+    Uint8List? photoBytes,
   }) async {
     await remoteDataSource.ensureOnline(uid).timeout(remoteTimeout);
     final model = await remoteDataSource.createDrop(
@@ -50,10 +73,16 @@ class DropRepositoryImpl implements DropRepository {
       title: title,
       message: message,
       location: location,
+      latitude: latitude,
+      longitude: longitude,
     );
+    final created = model.toEntity().copyWith(photoBytes: photoBytes);
     final cached = localDataSource.getCachedDrops(uid);
-    await localDataSource.saveDrops(uid, [model, ...cached]);
-    return model.toEntity();
+    await localDataSource.saveDrops(uid, [
+      MemoryDropModel.fromEntity(created),
+      ...cached,
+    ]);
+    return created;
   }
 
   @override
@@ -165,6 +194,9 @@ class DropRepositoryImpl implements DropRepository {
         locked: model.locked,
         isFavorite: isFavorite,
         createdAt: model.createdAt,
+        latitude: model.latitude,
+        longitude: model.longitude,
+        localPhotoBase64: model.localPhotoBase64,
       );
 
   bool _isOfflineError(Object error) =>

@@ -7,7 +7,7 @@ import 'support/fake_auth_service.dart';
 
 void main() {
   testWidgets('Главный экран Memory Drop отображается', (tester) async {
-    final auth = FakeAuthService();
+    final auth = FakeAuthService(initialEmail: 'user@example.com');
     addTearDown(auth.dispose);
     await tester.pumpWidget(
       ProviderScope(

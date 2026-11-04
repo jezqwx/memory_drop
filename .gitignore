@@ -31,7 +31,14 @@ migrate_working_dir/
 .pub-cache/
 .pub/
 /build/
+/android/build/
 /coverage/
+
+# Local command output
+/auth_test_failures.txt
+/build_debug_log.txt
+/build_release_log.txt
+/flutterfire_configure_log.txt
 
 # Symbolication related
 app.*.symbols

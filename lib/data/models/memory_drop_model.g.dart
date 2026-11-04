@@ -17,6 +17,9 @@ MemoryDropModel _$MemoryDropModelFromJson(Map<String, dynamic> json) =>
       createdAt: json['createdAt'] == null
           ? null
           : DateTime.parse(json['createdAt'] as String),
+      latitude: (json['latitude'] as num?)?.toDouble(),
+      longitude: (json['longitude'] as num?)?.toDouble(),
+      localPhotoBase64: json['localPhotoBase64'] as String?,
     );
 
 Map<String, dynamic> _$MemoryDropModelToJson(MemoryDropModel instance) =>
@@ -28,4 +31,7 @@ Map<String, dynamic> _$MemoryDropModelToJson(MemoryDropModel instance) =>
       'locked': instance.locked,
       'isFavorite': instance.isFavorite,
       'createdAt': instance.createdAt?.toIso8601String(),
+      'latitude': instance.latitude,
+      'longitude': instance.longitude,
+      'localPhotoBase64': instance.localPhotoBase64,
     };

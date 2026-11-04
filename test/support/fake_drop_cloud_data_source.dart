@@ -31,6 +31,8 @@ class FakeDropCloudDataSource implements DropCloudDataSource {
     required String title,
     required String message,
     required String location,
+    double? latitude,
+    double? longitude,
   }) async {
     if (createError case final error?) throw error;
     final drop = MemoryDropModel(
@@ -38,6 +40,8 @@ class FakeDropCloudDataSource implements DropCloudDataSource {
       title: title,
       message: message,
       location: location,
+      latitude: latitude,
+      longitude: longitude,
       locked: false,
       isFavorite: false,
       createdAt: DateTime.utc(2026, 10, 20),
@@ -63,6 +67,8 @@ class FakeDropCloudDataSource implements DropCloudDataSource {
       locked: drop.locked,
       isFavorite: isFavorite,
       createdAt: drop.createdAt,
+      latitude: drop.latitude,
+      longitude: drop.longitude,
     );
   }
 }

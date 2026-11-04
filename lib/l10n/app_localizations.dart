@@ -143,13 +143,13 @@ abstract class AppLocalizations {
   /// No description provided for @registerTitle.
   ///
   /// In ru, this message translates to:
-  /// **'Регистрация'**
+  /// **'Создать аккаунт'**
   String get registerTitle;
 
   /// No description provided for @registerDescription.
   ///
   /// In ru, this message translates to:
-  /// **'Создайте аккаунт, чтобы открыть профиль.'**
+  /// **'Сохраняйте важные моменты в своём аккаунте.'**
   String get registerDescription;
 
   /// No description provided for @createAccount.
@@ -224,6 +224,108 @@ abstract class AppLocalizations {
   /// **'Не удалось выполнить действие. Попробуйте ещё раз'**
   String get authUnknownError;
 
+  /// No description provided for @welcomeSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохраняйте моменты, которые всегда с вами'**
+  String get welcomeSubtitle;
+
+  /// No description provided for @getStarted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Начать'**
+  String get getStarted;
+
+  /// No description provided for @alreadyHaveAccount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Уже есть аккаунт?'**
+  String get alreadyHaveAccount;
+
+  /// No description provided for @noAccount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет аккаунта?'**
+  String get noAccount;
+
+  /// No description provided for @rememberMe.
+  ///
+  /// In ru, this message translates to:
+  /// **'Запомнить меня'**
+  String get rememberMe;
+
+  /// No description provided for @rememberMeAutomatic.
+  ///
+  /// In ru, this message translates to:
+  /// **'Вход сохранится'**
+  String get rememberMeAutomatic;
+
+  /// No description provided for @forgotPassword.
+  ///
+  /// In ru, this message translates to:
+  /// **'Забыли пароль?'**
+  String get forgotPassword;
+
+  /// No description provided for @resetPasswordTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Восстановление пароля'**
+  String get resetPasswordTitle;
+
+  /// No description provided for @resetPasswordDescription.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите почту аккаунта. Мы отправим ссылку для сброса пароля.'**
+  String get resetPasswordDescription;
+
+  /// No description provided for @sendResetEmail.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отправить письмо'**
+  String get sendResetEmail;
+
+  /// No description provided for @resetEmailSent.
+  ///
+  /// In ru, this message translates to:
+  /// **'Письмо для восстановления отправлено. Проверьте почту.'**
+  String get resetEmailSent;
+
+  /// No description provided for @resetPasswordError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось отправить письмо. Проверьте адрес и попробуйте снова.'**
+  String get resetPasswordError;
+
+  /// No description provided for @close.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закрыть'**
+  String get close;
+
+  /// No description provided for @invalidEmailFormat.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите корректный адрес электронной почты'**
+  String get invalidEmailFormat;
+
+  /// No description provided for @orContinueWith.
+  ///
+  /// In ru, this message translates to:
+  /// **'или продолжить через'**
+  String get orContinueWith;
+
+  /// No description provided for @continueWithGoogle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Продолжить с Google'**
+  String get continueWithGoogle;
+
+  /// No description provided for @googleSignInError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось войти через Google. Проверьте соединение и настройки входа.'**
+  String get googleSignInError;
+
   /// No description provided for @appName.
   ///
   /// In ru, this message translates to:
@@ -265,6 +367,270 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Тёмная'**
   String get darkTheme;
+
+  /// No description provided for @appThemeTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Тема приложения'**
+  String get appThemeTitle;
+
+  /// No description provided for @themeLightSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Всегда светлая тема'**
+  String get themeLightSubtitle;
+
+  /// No description provided for @themeDarkSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Всегда тёмная тема'**
+  String get themeDarkSubtitle;
+
+  /// No description provided for @russianLanguageSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Русский язык'**
+  String get russianLanguageSubtitle;
+
+  /// No description provided for @englishLanguageSubtitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'English language'**
+  String get englishLanguageSubtitle;
+
+  /// No description provided for @notifications.
+  ///
+  /// In ru, this message translates to:
+  /// **'Уведомления'**
+  String get notifications;
+
+  /// No description provided for @aboutApp.
+  ///
+  /// In ru, this message translates to:
+  /// **'О приложении'**
+  String get aboutApp;
+
+  /// No description provided for @helpAndSupport.
+  ///
+  /// In ru, this message translates to:
+  /// **'Помощь и поддержка'**
+  String get helpAndSupport;
+
+  /// No description provided for @privacy.
+  ///
+  /// In ru, this message translates to:
+  /// **'Конфиденциальность'**
+  String get privacy;
+
+  /// No description provided for @notificationsIntro.
+  ///
+  /// In ru, this message translates to:
+  /// **'Здесь сохраняются события ваших воспоминаний на этом устройстве. Системные push-уведомления не отправляются.'**
+  String get notificationsIntro;
+
+  /// No description provided for @notificationsEnabled.
+  ///
+  /// In ru, this message translates to:
+  /// **'Уведомления в приложении'**
+  String get notificationsEnabled;
+
+  /// No description provided for @notificationsEnabledDescription.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранять новые события в ленте уведомлений'**
+  String get notificationsEnabledDescription;
+
+  /// No description provided for @notificationsSignIn.
+  ///
+  /// In ru, this message translates to:
+  /// **'Войдите в аккаунт, чтобы увидеть свои уведомления.'**
+  String get notificationsSignIn;
+
+  /// No description provided for @notificationsHistory.
+  ///
+  /// In ru, this message translates to:
+  /// **'История'**
+  String get notificationsHistory;
+
+  /// No description provided for @notificationsMarkRead.
+  ///
+  /// In ru, this message translates to:
+  /// **'Прочитано'**
+  String get notificationsMarkRead;
+
+  /// No description provided for @notificationsClear.
+  ///
+  /// In ru, this message translates to:
+  /// **'Очистить историю'**
+  String get notificationsClear;
+
+  /// No description provided for @notificationsEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Уведомлений пока нет. Они появятся после создания воспоминания или изменения избранного без сети.'**
+  String get notificationsEmpty;
+
+  /// No description provided for @notificationsLoadError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось загрузить уведомления.'**
+  String get notificationsLoadError;
+
+  /// No description provided for @notificationCreated.
+  ///
+  /// In ru, this message translates to:
+  /// **'Воспоминание сохранено'**
+  String get notificationCreated;
+
+  /// No description provided for @notificationCreatedBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нажмите, чтобы открыть воспоминание.'**
+  String get notificationCreatedBody;
+
+  /// No description provided for @notificationFavoritePending.
+  ///
+  /// In ru, this message translates to:
+  /// **'Избранное сохранено без сети'**
+  String get notificationFavoritePending;
+
+  /// No description provided for @notificationFavoritePendingBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменение синхронизируется при следующей успешной загрузке.'**
+  String get notificationFavoritePendingBody;
+
+  /// No description provided for @notificationFavoriteSynced.
+  ///
+  /// In ru, this message translates to:
+  /// **'Избранное синхронизировано'**
+  String get notificationFavoriteSynced;
+
+  /// No description provided for @notificationFavoriteSyncedBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменение сохранено в облаке.'**
+  String get notificationFavoriteSyncedBody;
+
+  /// No description provided for @aboutIntro.
+  ///
+  /// In ru, this message translates to:
+  /// **'Memory Drop помогает сохранять важные моменты вместе с местом, историей и фотографией.'**
+  String get aboutIntro;
+
+  /// No description provided for @aboutMemoriesTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ваши моменты'**
+  String get aboutMemoriesTitle;
+
+  /// No description provided for @aboutMemoriesBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создавайте воспоминания, открывайте их на карте и отмечайте избранное.'**
+  String get aboutMemoriesBody;
+
+  /// No description provided for @aboutSyncTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Синхронизация'**
+  String get aboutSyncTitle;
+
+  /// No description provided for @aboutSyncBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Воспоминания аккаунта хранятся в Firestore. Локальная копия помогает просматривать их без сети; изменения избранного отправляются позже.'**
+  String get aboutSyncBody;
+
+  /// No description provided for @aboutPhotosTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фотографии'**
+  String get aboutPhotosTitle;
+
+  /// No description provided for @aboutPhotosBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фотографии хранятся только на этом устройстве и не появятся на другом телефоне.'**
+  String get aboutPhotosBody;
+
+  /// No description provided for @privacyIntro.
+  ///
+  /// In ru, this message translates to:
+  /// **'Кратко о том, где приложение хранит ваши данные и какие сервисы использует.'**
+  String get privacyIntro;
+
+  /// No description provided for @privacyAccountTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аккаунт'**
+  String get privacyAccountTitle;
+
+  /// No description provided for @privacyAccountBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Для входа используется Firebase Authentication. Пароль не хранится в приложении.'**
+  String get privacyAccountBody;
+
+  /// No description provided for @privacyCloudTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Воспоминания в облаке'**
+  String get privacyCloudTitle;
+
+  /// No description provided for @privacyCloudBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Текст и место воспоминания хранятся в Firestore по пути вашего аккаунта. Правила доступа разрешают чтение и запись только владельцу.'**
+  String get privacyCloudBody;
+
+  /// No description provided for @privacyDeviceTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Данные на устройстве'**
+  String get privacyDeviceTitle;
+
+  /// No description provided for @privacyDeviceBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Hive хранит копию воспоминаний и очередь изменений избранного отдельно для каждого аккаунта. Фотографии и история уведомлений остаются на этом устройстве.'**
+  String get privacyDeviceBody;
+
+  /// No description provided for @privacyMapsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Карта и поиск'**
+  String get privacyMapsTitle;
+
+  /// No description provided for @privacyMapsBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'При открытии карты загружаются плитки OpenStreetMap. Поисковые запросы мест отправляются в Nominatim; геопозиция запрашивается только при вашем действии.'**
+  String get privacyMapsBody;
+
+  /// No description provided for @helpConnectionTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не получается сохранить воспоминание?'**
+  String get helpConnectionTitle;
+
+  /// No description provided for @helpConnectionBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Проверьте интернет и войдите в аккаунт. Новое воспоминание сохраняется в облаке, поэтому без сети его создать нельзя.'**
+  String get helpConnectionBody;
+
+  /// No description provided for @helpSyncTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Избранное не синхронизировалось?'**
+  String get helpSyncTitle;
+
+  /// No description provided for @helpSyncBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Откройте «Мои воспоминания» с интернетом или потяните список вниз. Отложенные изменения останутся на устройстве до успешной отправки.'**
+  String get helpSyncBody;
 
   /// No description provided for @homeTitle.
   ///
@@ -314,6 +680,12 @@ abstract class AppLocalizations {
   /// **'Мои'**
   String get navigationMemoriesCompact;
 
+  /// No description provided for @navigationSettingsCompact.
+  ///
+  /// In ru, this message translates to:
+  /// **'Настр.'**
+  String get navigationSettingsCompact;
+
   /// No description provided for @profile.
   ///
   /// In ru, this message translates to:
@@ -323,13 +695,13 @@ abstract class AppLocalizations {
   /// No description provided for @loginTitle.
   ///
   /// In ru, this message translates to:
-  /// **'Вход в профиль'**
+  /// **'Memory Drop'**
   String get loginTitle;
 
   /// No description provided for @loginDescription.
   ///
   /// In ru, this message translates to:
-  /// **'Войдите с помощью электронной почты и пароля.'**
+  /// **'Сохраняйте моменты, которые всегда с вами'**
   String get loginDescription;
 
   /// No description provided for @signIn.
@@ -349,6 +721,42 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Поиск по названию или месту'**
   String get searchHint;
+
+  /// No description provided for @searchPlaceholder.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поиск'**
+  String get searchPlaceholder;
+
+  /// No description provided for @filterMemories.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фильтр воспоминаний'**
+  String get filterMemories;
+
+  /// No description provided for @filterAll.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все'**
+  String get filterAll;
+
+  /// No description provided for @filterFavorites.
+  ///
+  /// In ru, this message translates to:
+  /// **'Избранные'**
+  String get filterFavorites;
+
+  /// No description provided for @filterOpen.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открытые'**
+  String get filterOpen;
+
+  /// No description provided for @filterLocked.
+  ///
+  /// In ru, this message translates to:
+  /// **'Закрытые'**
+  String get filterLocked;
 
   /// No description provided for @nothingFound.
   ///
@@ -392,6 +800,30 @@ abstract class AppLocalizations {
   /// **'Доступно'**
   String get available;
 
+  /// No description provided for @dropStatusOpen.
+  ///
+  /// In ru, this message translates to:
+  /// **'Открыто'**
+  String get dropStatusOpen;
+
+  /// No description provided for @showOnMap.
+  ///
+  /// In ru, this message translates to:
+  /// **'Показать на карте'**
+  String get showOnMap;
+
+  /// No description provided for @memoryLocationTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Место воспоминания'**
+  String get memoryLocationTitle;
+
+  /// No description provided for @moreOptions.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дополнительно'**
+  String get moreOptions;
+
   /// No description provided for @dropLockedTitle.
   ///
   /// In ru, this message translates to:
@@ -421,6 +853,162 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Создать воспоминание'**
   String get createTitle;
+
+  /// No description provided for @addPhoto.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить фото'**
+  String get addPhoto;
+
+  /// No description provided for @photoOptional.
+  ///
+  /// In ru, this message translates to:
+  /// **'(необязательно)'**
+  String get photoOptional;
+
+  /// No description provided for @photoLocalNotice.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фото хранится только на этом устройстве. Облачное хранение фото требует платного тарифа Firebase.'**
+  String get photoLocalNotice;
+
+  /// No description provided for @choosePhotoSource.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выберите фото'**
+  String get choosePhotoSource;
+
+  /// No description provided for @photoGallery.
+  ///
+  /// In ru, this message translates to:
+  /// **'Галерея'**
+  String get photoGallery;
+
+  /// No description provided for @photoCamera.
+  ///
+  /// In ru, this message translates to:
+  /// **'Камера'**
+  String get photoCamera;
+
+  /// No description provided for @changePhoto.
+  ///
+  /// In ru, this message translates to:
+  /// **'Заменить фото'**
+  String get changePhoto;
+
+  /// No description provided for @removePhoto.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить фото'**
+  String get removePhoto;
+
+  /// No description provided for @photoPickError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось открыть фото. Попробуйте ещё раз.'**
+  String get photoPickError;
+
+  /// No description provided for @photoTooLarge.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фото слишком большое. Выберите изображение меньшего размера.'**
+  String get photoTooLarge;
+
+  /// No description provided for @titleHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Например, Вечер у озера'**
+  String get titleHint;
+
+  /// No description provided for @locationHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Указать место'**
+  String get locationHint;
+
+  /// No description provided for @chooseLocation.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбрать место'**
+  String get chooseLocation;
+
+  /// No description provided for @searchPlace.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поиск места'**
+  String get searchPlace;
+
+  /// No description provided for @placeSearchTooShort.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите минимум 3 символа для поиска.'**
+  String get placeSearchTooShort;
+
+  /// No description provided for @placeSearchEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Место не найдено. Измените запрос или выберите точку на карте.'**
+  String get placeSearchEmpty;
+
+  /// No description provided for @placeSearchError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось найти место. Проверьте интернет и повторите попытку.'**
+  String get placeSearchError;
+
+  /// No description provided for @currentLocation.
+  ///
+  /// In ru, this message translates to:
+  /// **'Текущее местоположение'**
+  String get currentLocation;
+
+  /// No description provided for @selectedPoint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбранная точка'**
+  String get selectedPoint;
+
+  /// No description provided for @almaty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Алматы'**
+  String get almaty;
+
+  /// No description provided for @selectThisLocation.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбрать это место'**
+  String get selectThisLocation;
+
+  /// No description provided for @locationServiceDisabled.
+  ///
+  /// In ru, this message translates to:
+  /// **'Геолокация выключена. Вы можете выбрать точку на карте.'**
+  String get locationServiceDisabled;
+
+  /// No description provided for @locationPermissionDenied.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доступ к геолокации отклонён. Вы можете выбрать точку на карте.'**
+  String get locationPermissionDenied;
+
+  /// No description provided for @locationPermissionDeniedForever.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доступ к геолокации заблокирован в настройках устройства. Вы можете выбрать точку на карте.'**
+  String get locationPermissionDeniedForever;
+
+  /// No description provided for @locationUnavailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось определить местоположение. Вы можете выбрать точку на карте.'**
+  String get locationUnavailable;
+
+  /// No description provided for @messageHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Напишите что-то об этом моменте...'**
+  String get messageHint;
 
   /// No description provided for @titleLabel.
   ///
@@ -452,16 +1040,118 @@ abstract class AppLocalizations {
   /// **'Профиль'**
   String get profileTitle;
 
+  /// No description provided for @editProfile.
+  ///
+  /// In ru, this message translates to:
+  /// **'Редактировать профиль'**
+  String get editProfile;
+
+  /// No description provided for @profileEditDescription.
+  ///
+  /// In ru, this message translates to:
+  /// **'Укажите ФИО, которое будет отображаться в профиле.'**
+  String get profileEditDescription;
+
+  /// No description provided for @profileNameHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите ФИО'**
+  String get profileNameHint;
+
+  /// No description provided for @totalCount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Всего'**
+  String get totalCount;
+
+  /// No description provided for @profileHelp.
+  ///
+  /// In ru, this message translates to:
+  /// **'Помощь'**
+  String get profileHelp;
+
+  /// No description provided for @helpIntro.
+  ///
+  /// In ru, this message translates to:
+  /// **'Коротко о том, как сохранить и найти важные моменты.'**
+  String get helpIntro;
+
+  /// No description provided for @helpCreateTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создание воспоминания'**
+  String get helpCreateTitle;
+
+  /// No description provided for @helpCreateBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Войдите в аккаунт, откройте «Создать», добавьте название, сообщение и место. Для сохранения нового воспоминания нужен интернет.'**
+  String get helpCreateBody;
+
+  /// No description provided for @helpMapTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Место на карте'**
+  String get helpMapTitle;
+
+  /// No description provided for @helpMapBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Найдите место поиском или выберите точку на карте. Сохранённое место можно открыть из деталей воспоминания.'**
+  String get helpMapBody;
+
+  /// No description provided for @helpFavoritesTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Избранное без интернета'**
+  String get helpFavoritesTitle;
+
+  /// No description provided for @helpFavoritesBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нажмите на сердце в списке или деталях. Изменение сохранится без сети и синхронизируется при следующей успешной загрузке.'**
+  String get helpFavoritesBody;
+
+  /// No description provided for @helpPhotosTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фотографии'**
+  String get helpPhotosTitle;
+
+  /// No description provided for @helpPhotosBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Фото необязательно. Оно хранится только на этом устройстве и не синхронизируется с другими устройствами.'**
+  String get helpPhotosBody;
+
+  /// No description provided for @helpAccountTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Аккаунт и данные'**
+  String get helpAccountTitle;
+
+  /// No description provided for @helpAccountBody.
+  ///
+  /// In ru, this message translates to:
+  /// **'Каждый аккаунт видит только свои воспоминания. После повторного входа тем же аккаунтом облачные данные снова появятся.'**
+  String get helpAccountBody;
+
+  /// No description provided for @signOutOfAccount.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выйти из аккаунта'**
+  String get signOutOfAccount;
+
   /// No description provided for @nameLabel.
   ///
   /// In ru, this message translates to:
-  /// **'Имя'**
+  /// **'ФИО'**
   String get nameLabel;
 
   /// No description provided for @themeSystemSubtitle.
   ///
   /// In ru, this message translates to:
-  /// **'Использовать тему устройства'**
+  /// **'Следовать настройкам устройства'**
   String get themeSystemSubtitle;
 
   /// No description provided for @russian.
@@ -527,8 +1217,14 @@ abstract class AppLocalizations {
   /// No description provided for @homeMomentsSubtitle.
   ///
   /// In ru, this message translates to:
-  /// **'Места меняются. Воспоминания остаются с вами.'**
+  /// **'Маленькие воспоминания делают большую историю'**
   String get homeMomentsSubtitle;
+
+  /// No description provided for @homeGreeting.
+  ///
+  /// In ru, this message translates to:
+  /// **'Привет'**
+  String get homeGreeting;
 
   /// No description provided for @recentMemories.
   ///

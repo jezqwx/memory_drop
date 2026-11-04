@@ -11,6 +11,8 @@ abstract class DropCloudDataSource {
     required String title,
     required String message,
     required String location,
+    double? latitude,
+    double? longitude,
   });
 
   Future<void> updateFavorite({

@@ -15,12 +15,21 @@ class FakeAuthService implements AuthService {
   AuthUser? _user;
   Object? signInError;
   Object? registerError;
+  Object? googleError;
+  bool googleResult = true;
+  Object? resetError;
   Object? signOutError;
+  Object? updateDisplayNameError;
   Completer<void>? signInGate;
+  Completer<void>? resetGate;
   String? lastEmail;
   int signInCalls = 0;
   int registerCalls = 0;
+  int googleCalls = 0;
+  int resetCalls = 0;
+  String? resetEmail;
   int signOutCalls = 0;
+  int updateDisplayNameCalls = 0;
 
   @override
   Stream<AuthUser?> authStateChanges() async* {
@@ -55,10 +64,41 @@ class FakeAuthService implements AuthService {
   }
 
   @override
+  Future<bool> signInWithGoogle() async {
+    googleCalls++;
+    if (googleError case final error?) throw error;
+    if (!googleResult) return false;
+    setUser('google@example.com');
+    return true;
+  }
+
+  @override
+  Future<void> sendPasswordResetEmail(String email) async {
+    resetCalls++;
+    resetEmail = email;
+    if (resetGate case final gate?) await gate.future;
+    if (resetError case final error?) throw error;
+  }
+
+  @override
   Future<void> signOut() async {
     signOutCalls++;
     if (signOutError case final error?) throw error;
     setUser(null);
+  }
+
+  @override
+  Future<void> updateDisplayName(String name) async {
+    updateDisplayNameCalls++;
+    if (updateDisplayNameError case final error?) throw error;
+    final user = _user;
+    if (user == null) throw StateError('No signed-in user');
+    _user = AuthUser(
+      uid: user.uid,
+      email: user.email,
+      displayName: name,
+      photoUrl: user.photoUrl,
+    );
   }
 
   void dispose() => unawaited(_changes.close());

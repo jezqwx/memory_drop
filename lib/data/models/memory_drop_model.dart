@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:json_annotation/json_annotation.dart';
 
 import '../../domain/entities/memory_drop.dart';
@@ -13,6 +15,11 @@ class MemoryDropModel {
   final bool? locked;
   final bool? isFavorite;
   final DateTime? createdAt;
+  final double? latitude;
+  final double? longitude;
+
+  /// Device-local photo; never included in Firestore documents.
+  final String? localPhotoBase64;
 
   const MemoryDropModel({
     this.id,
@@ -22,6 +29,9 @@ class MemoryDropModel {
     this.locked,
     this.isFavorite,
     this.createdAt,
+    this.latitude,
+    this.longitude,
+    this.localPhotoBase64,
   });
 
   factory MemoryDropModel.fromEntity(MemoryDrop drop) => MemoryDropModel(
@@ -32,6 +42,11 @@ class MemoryDropModel {
     locked: drop.locked,
     isFavorite: drop.isFavorite,
     createdAt: drop.createdAt,
+    latitude: drop.latitude,
+    longitude: drop.longitude,
+    localPhotoBase64: drop.photoBytes == null
+        ? null
+        : base64Encode(drop.photoBytes!),
   );
 
   factory MemoryDropModel.fromJson(Map<String, dynamic> json) =>
@@ -48,6 +63,11 @@ class MemoryDropModel {
       locked: locked ?? false,
       isFavorite: isFavorite ?? false,
       createdAt: createdAt,
+      latitude: latitude,
+      longitude: longitude,
+      photoBytes: localPhotoBase64 == null
+          ? null
+          : base64Decode(localPhotoBase64!),
     );
   }
 }

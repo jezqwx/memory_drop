@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 class MemoryDrop {
   final String id;
   final String title;
@@ -6,6 +8,9 @@ class MemoryDrop {
   final bool locked;
   final bool isFavorite;
   final DateTime? createdAt;
+  final double? latitude;
+  final double? longitude;
+  final Uint8List? photoBytes;
 
   const MemoryDrop({
     required this.id,
@@ -15,6 +20,9 @@ class MemoryDrop {
     required this.locked,
     this.isFavorite = false,
     this.createdAt,
+    this.latitude,
+    this.longitude,
+    this.photoBytes,
   });
 
   MemoryDrop copyWith({
@@ -25,6 +33,9 @@ class MemoryDrop {
     bool? locked,
     bool? isFavorite,
     DateTime? createdAt,
+    double? latitude,
+    double? longitude,
+    Uint8List? photoBytes,
   }) {
     return MemoryDrop(
       id: id ?? this.id,
@@ -34,6 +45,9 @@ class MemoryDrop {
       locked: locked ?? this.locked,
       isFavorite: isFavorite ?? this.isFavorite,
       createdAt: createdAt ?? this.createdAt,
+      latitude: latitude ?? this.latitude,
+      longitude: longitude ?? this.longitude,
+      photoBytes: photoBytes ?? this.photoBytes,
     );
   }
 }

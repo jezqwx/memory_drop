@@ -3,12 +3,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../presentation/screens/create_drop_screen.dart';
+import '../../presentation/screens/about_screen.dart';
 import '../../presentation/screens/drop_details_screen.dart';
+import '../../presentation/screens/edit_profile_screen.dart';
+import '../../presentation/screens/help_screen.dart';
 import '../../presentation/screens/home_screen.dart';
 import '../../presentation/screens/login_screen.dart';
+import '../../presentation/screens/location_picker_screen.dart';
+import '../../presentation/models/location_selection.dart';
 import '../../presentation/screens/my_drops_screen.dart';
+import '../../presentation/screens/notifications_screen.dart';
+import '../../presentation/screens/privacy_screen.dart';
 import '../../presentation/screens/profile_screen.dart';
 import '../../presentation/screens/register_screen.dart';
+import '../../presentation/screens/welcome_screen.dart';
 import '../../presentation/screens/settings_screen.dart';
 import '../../presentation/widgets/main_navigation_shell.dart';
 import '../../presentation/providers/auth_provider.dart';
@@ -27,14 +35,21 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
   final router = GoRouter(
     navigatorKey: rootNavigatorKey,
+    initialLocation: '/welcome',
     refreshListenable: authRefreshNotifier,
     redirect: (context, state) {
       final authState = ref.read(authStateProvider);
+      final location = state.matchedLocation;
+      if (authState.isLoading && location == '/') return '/welcome';
       if (authState.isLoading) return null;
       final isAuthenticated = authState.value != null;
-      final location = state.matchedLocation;
 
-      if (!isAuthenticated && location == '/profile') return '/login';
+      if (!isAuthenticated &&
+          (location == '/profile' || location == '/edit-profile')) {
+        return '/login';
+      }
+      if (!isAuthenticated && location == '/') return '/welcome';
+      if (isAuthenticated && location == '/welcome') return '/';
       if (isAuthenticated &&
           (location == '/login' || location == '/register')) {
         return '/profile';
@@ -92,10 +107,36 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/settings',
         builder: (context, state) => const SettingsScreen(),
       ),
+      GoRoute(
+        path: '/edit-profile',
+        builder: (context, state) => const EditProfileScreen(),
+      ),
+      GoRoute(path: '/help', builder: (context, state) => const HelpScreen()),
+      GoRoute(
+        path: '/notifications',
+        builder: (context, state) => const NotificationsScreen(),
+      ),
+      GoRoute(path: '/about', builder: (context, state) => const AboutScreen()),
+      GoRoute(
+        path: '/privacy',
+        builder: (context, state) => const PrivacyScreen(),
+      ),
       GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
+      GoRoute(
+        path: '/welcome',
+        builder: (context, state) => const WelcomeScreen(),
+      ),
       GoRoute(
         path: '/register',
         builder: (context, state) => const RegisterScreen(),
+      ),
+      GoRoute(
+        path: '/location-picker',
+        builder: (context, state) => LocationPickerScreen(
+          viewSelection: state.extra is LocationSelection
+              ? state.extra as LocationSelection
+              : null,
+        ),
       ),
     ],
   );

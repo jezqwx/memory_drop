@@ -12,7 +12,12 @@
           "package_name": "com.example.memory_drop"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "260895266899-l9j4e4cmbdad6djh93ockbs9eue5sres.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyBlLR6m3N4rVBvz1TYyuEJm69cUq57b0jA"
@@ -20,7 +25,41 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "260895266899-l9j4e4cmbdad6djh93ockbs9eue5sres.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:260895266899:android:182967424802094e774ea6",
+        "android_client_info": {
+          "package_name": "com.gulsezim.memorydrop"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "260895266899-l9j4e4cmbdad6djh93ockbs9eue5sres.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBlLR6m3N4rVBvz1TYyuEJm69cUq57b0jA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "260895266899-l9j4e4cmbdad6djh93ockbs9eue5sres.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

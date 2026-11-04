@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
-import '../../core/theme/app_theme.dart';
 import '../../domain/entities/memory_drop.dart';
-import '../../l10n/app_localizations.dart';
 import 'animated_favorite_button.dart';
+import 'drop_photo.dart';
 
 class MemoryCard extends StatelessWidget {
   const MemoryCard({
@@ -22,115 +22,128 @@ class MemoryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final strings = AppLocalizations.of(context)!;
-    final statusColor = drop.locked ? colors.secondary : colors.primary;
+    final dark = theme.brightness == Brightness.dark;
+    final muted = theme.colorScheme.onSurfaceVariant;
+    final imageSize = compact ? 60.0 : 76.0;
+    final date = drop.createdAt == null
+        ? null
+        : DateFormat(
+            'd MMM yyyy',
+            Localizations.localeOf(context).languageCode,
+          ).format(drop.createdAt!.toLocal());
 
-    return Card(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppTheme.radiusMedium + 2),
-        side: BorderSide(color: colors.outlineVariant.withValues(alpha: 0.7)),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: dark ? const Color(0xFF141A2D) : Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: theme.colorScheme.outlineVariant.withValues(
+            alpha: dark ? 0.35 : 0.45,
+          ),
+        ),
+        boxShadow: dark
+            ? null
+            : [
+                BoxShadow(
+                  color: const Color(0xFF5E5B9C).withValues(alpha: 0.07),
+                  blurRadius: 18,
+                  offset: const Offset(0, 6),
+                ),
+              ],
       ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppTheme.radiusMedium + 2),
-        onTap: onTap,
-        child: Padding(
-          padding: EdgeInsets.all(compact ? 16 : 18),
-          child: Row(
-            children: [
-              Container(
-                width: compact ? 48 : 54,
-                height: compact ? 48 : 54,
-                decoration: BoxDecoration(
-                  color: statusColor.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(AppTheme.radiusMedium),
-                ),
-                child: Icon(
-                  drop.locked
-                      ? Icons.lock_outline_rounded
-                      : Icons.auto_awesome_outlined,
-                  color: statusColor,
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      drop.title,
-                      maxLines: compact ? 1 : 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Row(
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(18),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(8),
+            child: Row(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(14),
+                  child: SizedBox(
+                    width: imageSize,
+                    height: imageSize,
+                    child: Stack(
+                      fit: StackFit.expand,
                       children: [
-                        Icon(
-                          Icons.place_outlined,
-                          size: 16,
-                          color: colors.onSurfaceVariant,
-                        ),
-                        const SizedBox(width: 4),
-                        Flexible(
-                          child: Text(
-                            drop.location,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: colors.onSurfaceVariant,
+                        DropPhoto(drop: drop, alignment: Alignment.centerRight),
+                        if (drop.locked)
+                          Positioned(
+                            right: 4,
+                            bottom: 4,
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: const Color(0xCC10162B),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: const Padding(
+                                padding: EdgeInsets.all(3),
+                                child: Icon(
+                                  Icons.lock_rounded,
+                                  size: 13,
+                                  color: Colors.white,
+                                ),
+                              ),
                             ),
                           ),
-                        ),
                       ],
                     ),
-                    const SizedBox(height: 10),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 9,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: statusColor.withValues(alpha: 0.13),
-                        borderRadius: BorderRadius.circular(
-                          AppTheme.radiusSmall,
-                        ),
-                      ),
-                      child: Text(
-                        drop.locked ? strings.locked : strings.available,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        drop.title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: statusColor,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontSize: 15,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 4),
-              if (onFavoritePressed != null)
-                AnimatedFavoriteButton(
-                  isFavorite: drop.isFavorite,
-                  onPressed: onFavoritePressed!,
-                )
-              else
-                Padding(
-                  padding: const EdgeInsets.all(10),
-                  child: Icon(
-                    drop.isFavorite
-                        ? Icons.favorite_rounded
-                        : Icons.favorite_border_rounded,
-                    size: 22,
-                    color: drop.isFavorite
-                        ? colors.tertiary
-                        : colors.onSurfaceVariant,
+                      const SizedBox(height: 5),
+                      Text(
+                        drop.location,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: muted, fontSize: 12),
+                      ),
+                      if (date != null) ...[
+                        const SizedBox(height: 5),
+                        Text(
+                          date,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: muted, fontSize: 12),
+                        ),
+                      ],
+                    ],
                   ),
                 ),
-            ],
+                const SizedBox(width: 2),
+                if (onFavoritePressed != null)
+                  AnimatedFavoriteButton(
+                    isFavorite: drop.isFavorite,
+                    onPressed: onFavoritePressed!,
+                  )
+                else
+                  SizedBox(
+                    width: 48,
+                    child: Icon(
+                      drop.isFavorite
+                          ? Icons.favorite_rounded
+                          : Icons.favorite_border_rounded,
+                      color: drop.isFavorite ? const Color(0xFFFF5689) : muted,
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ),
