@@ -4,6 +4,7 @@ import 'package:memory_drop/data/models/memory_drop_model.dart';
 class FakeDropLocalDataSource extends DropLocalDataSource {
   final Map<String, List<MemoryDropModel>> _cache = {};
   final Map<String, Map<String, bool>> _pending = {};
+  final Map<String, Map<String, bool>> _pendingLocks = {};
 
   @override
   bool hasCache(String uid) => _cache.containsKey(uid);
@@ -30,8 +31,22 @@ class FakeDropLocalDataSource extends DropLocalDataSource {
   }
 
   @override
+  Map<String, bool> getPendingLocks(String uid) => {...?_pendingLocks[uid]};
+
+  @override
+  Future<void> queueLock(String uid, String id, bool locked) async {
+    _pendingLocks.putIfAbsent(uid, () => {})[id] = locked;
+  }
+
+  @override
+  Future<void> removePendingLock(String uid, String id) async {
+    _pendingLocks[uid]?.remove(id);
+  }
+
+  @override
   Future<void> clearCache(String uid) async {
     _cache.remove(uid);
     _pending.remove(uid);
+    _pendingLocks.remove(uid);
   }
 }

@@ -162,6 +162,105 @@ void main() {
   });
 
   test(
+    'Lock and reopen persist in Firestore and Hive without losing text',
+    () async {
+      cloud.seed(
+        'user-a',
+        const MemoryDropModel(
+          id: 'drop-a',
+          title: 'Memory',
+          message: 'Private text',
+          location: 'Almaty',
+          locked: false,
+        ),
+      );
+      final original = (await repository.getDrops(uid: 'user-a')).single;
+      final closed = await repository.updateLocked(
+        uid: 'user-a',
+        drop: original,
+        locked: true,
+      );
+      expect(closed.locked, isTrue);
+      expect(cloud.find('user-a', 'drop-a')?.locked, isTrue);
+      expect(local.getCachedDrops('user-a').single.locked, isTrue);
+      expect(cloud.find('user-a', 'drop-a')?.message, 'Private text');
+      expect(local.getPendingLocks('user-a'), isEmpty);
+
+      final reopened = await repository.updateLocked(
+        uid: 'user-a',
+        drop: closed,
+        locked: false,
+      );
+      expect(reopened.locked, isFalse);
+      expect(cloud.find('user-a', 'drop-a')?.locked, isFalse);
+      expect(local.getCachedDrops('user-a').single.message, 'Private text');
+    },
+  );
+
+  test('Offline lock survives restart and synchronizes when online', () async {
+    cloud.seed(
+      'user-a',
+      const MemoryDropModel(
+        id: 'drop-a',
+        title: 'Memory',
+        message: 'Private text',
+        location: 'Almaty',
+        locked: false,
+      ),
+    );
+    final original = (await repository.getDrops(uid: 'user-a')).single;
+    cloud.lockError = FirebaseException(
+      plugin: 'cloud_firestore',
+      code: 'unavailable',
+    );
+    await repository.updateLocked(uid: 'user-a', drop: original, locked: true);
+    expect(local.getPendingLocks('user-a')['drop-a'], isTrue);
+    expect(cloud.find('user-a', 'drop-a')?.locked, isFalse);
+
+    await Hive.box(DropLocalDataSource.boxName).close();
+    await Hive.openBox(DropLocalDataSource.boxName);
+    local = DropLocalDataSource();
+    repository = DropRepositoryImpl(cloud, local);
+    cloud.readError = FirebaseException(
+      plugin: 'cloud_firestore',
+      code: 'unavailable',
+    );
+    expect((await repository.getDrops(uid: 'user-a')).single.locked, isTrue);
+    expect(local.getPendingLocks('user-a')['drop-a'], isTrue);
+
+    cloud.readError = null;
+    cloud.lockError = null;
+    expect((await repository.getDrops(uid: 'user-a')).single.locked, isTrue);
+    expect(cloud.find('user-a', 'drop-a')?.locked, isTrue);
+    expect(local.getPendingLocks('user-a'), isEmpty);
+  });
+
+  test('Rejected lock write restores the previous state', () async {
+    cloud.seed(
+      'user-a',
+      const MemoryDropModel(
+        id: 'drop-a',
+        title: 'Memory',
+        message: 'Private text',
+        location: 'Almaty',
+        locked: false,
+      ),
+    );
+    final original = (await repository.getDrops(uid: 'user-a')).single;
+    cloud.lockError = FirebaseException(
+      plugin: 'cloud_firestore',
+      code: 'permission-denied',
+    );
+    await expectLater(
+      repository.updateLocked(uid: 'user-a', drop: original, locked: true),
+      throwsA(isA<FirebaseException>()),
+    );
+    expect(local.getCachedDrops('user-a').single.locked, isFalse);
+    expect(local.getPendingLocks('user-a'), isEmpty);
+    expect(cloud.find('user-a', 'drop-a')?.message, 'Private text');
+  });
+
+  test(
     'Matching server value clears pending without a duplicate write',
     () async {
       final countingCloud = _CountingCloud();

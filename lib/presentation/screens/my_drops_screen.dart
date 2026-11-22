@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../domain/entities/memory_drop.dart';
 import '../../l10n/app_localizations.dart';
+import '../../core/config/gift_capsules_feature.dart';
 import '../providers/auth_provider.dart';
 import '../providers/drop_providers.dart';
 import '../providers/notification_providers.dart';
@@ -85,6 +86,59 @@ class _MyDropsScreenState extends ConsumerState<MyDropsScreen> {
                       children: [
                         _DropsHeader(title: strings.myMemories),
                         const SizedBox(height: 18),
+                        if (ref.watch(giftCapsulesEnabledProvider)) ...[
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 6,
+                            children: [
+                              OutlinedButton.icon(
+                                key: const Key('gift_create_entry'),
+                                onPressed: () =>
+                                    context.push('/gift-capsules/create'),
+                                icon: const Icon(
+                                  Icons.card_giftcard_rounded,
+                                  size: 19,
+                                ),
+                                label: Text(strings.giftCreateAction),
+                              ),
+                              TextButton(
+                                key: const Key('gift_list_entry'),
+                                onPressed: () => context.push('/gift-capsules'),
+                                child: Text(strings.giftMyCapsules),
+                              ),
+                              TextButton.icon(
+                                key: const Key('gift_inbox_entry'),
+                                onPressed: () =>
+                                    context.push('/gift-capsules/inbox'),
+                                icon: const Icon(
+                                  Icons.card_giftcard_outlined,
+                                  size: 19,
+                                ),
+                                label: Text(strings.giftReceived),
+                              ),
+                              TextButton.icon(
+                                key: const Key('gift_sent_entry'),
+                                onPressed: () =>
+                                    context.push('/gift-capsules/sent'),
+                                icon: const Icon(
+                                  Icons.outbox_outlined,
+                                  size: 19,
+                                ),
+                                label: Text(strings.giftSent),
+                              ),
+                              TextButton.icon(
+                                key: const Key('gift_claim_entry'),
+                                onPressed: () => context.push('/gift/enter'),
+                                icon: const Icon(
+                                  Icons.redeem_rounded,
+                                  size: 19,
+                                ),
+                                label: Text(strings.giftClaimMemory),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                        ],
                         Row(
                           children: [
                             Expanded(

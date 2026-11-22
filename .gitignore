@@ -54,3 +54,15 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Local Firebase files
+.firebase/
+
+# Generated test artifacts and backups
+artifacts/
+backups/
+
+# Android signing
+android/key.properties
+*.jks
+*.keystore

@@ -26,7 +26,8 @@ class DropRepositoryImpl implements DropRepository {
       final remote = await remoteDataSource
           .getDrops(uid)
           .timeout(remoteTimeout);
-      final synced = await _syncPendingFavorites(uid, remote);
+      final favoritesSynced = await _syncPendingFavorites(uid, remote);
+      final synced = await _syncPendingLocks(uid, favoritesSynced);
       final cachedById = {
         for (final drop in localDataSource.getCachedDrops(uid)) drop.id: drop,
       };
@@ -50,9 +51,12 @@ class DropRepositoryImpl implements DropRepository {
       return withLocalPhotos.map((model) => model.toEntity()).toList();
     } catch (error) {
       if (!_isOfflineError(error) || !localDataSource.hasCache(uid)) rethrow;
-      return _overlayPendingFavorites(
-        localDataSource.getCachedDrops(uid),
-        localDataSource.getPendingFavorites(uid),
+      return _overlayPendingLocks(
+        _overlayPendingFavorites(
+          localDataSource.getCachedDrops(uid),
+          localDataSource.getPendingFavorites(uid),
+        ),
+        localDataSource.getPendingLocks(uid),
       ).map((model) => model.toEntity()).toList();
     }
   }
@@ -139,6 +143,60 @@ class DropRepositoryImpl implements DropRepository {
     return updatedDrop;
   }
 
+  @override
+  Future<MemoryDrop> updateLocked({
+    required String uid,
+    required MemoryDrop drop,
+    required bool locked,
+  }) async {
+    final updatedDrop = drop.copyWith(locked: locked);
+    final previousPending = localDataSource.getPendingLocks(uid);
+    final cached = localDataSource.getCachedDrops(uid);
+    await localDataSource.queueLock(uid, drop.id, locked);
+    await localDataSource.saveDrops(
+      uid,
+      cached.map((model) {
+        return model.id == drop.id
+            ? MemoryDropModel.fromEntity(updatedDrop)
+            : model;
+      }).toList(),
+    );
+
+    try {
+      await remoteDataSource
+          .updateLocked(uid: uid, id: drop.id, locked: locked)
+          .timeout(remoteTimeout);
+    } catch (error) {
+      if (_isOfflineError(error)) return updatedDrop;
+      if (localDataSource.getPendingLocks(uid)[drop.id] == locked) {
+        if (previousPending.containsKey(drop.id)) {
+          await localDataSource.queueLock(
+            uid,
+            drop.id,
+            previousPending[drop.id]!,
+          );
+        } else {
+          await localDataSource.removePendingLock(uid, drop.id);
+        }
+        final currentCache = localDataSource.getCachedDrops(uid);
+        await localDataSource.saveDrops(
+          uid,
+          currentCache.map((model) {
+            return model.id == drop.id
+                ? MemoryDropModel.fromEntity(drop)
+                : model;
+          }).toList(),
+        );
+      }
+      rethrow;
+    }
+
+    if (localDataSource.getPendingLocks(uid)[drop.id] == locked) {
+      await localDataSource.removePendingLock(uid, drop.id);
+    }
+    return updatedDrop;
+  }
+
   Future<List<MemoryDropModel>> _syncPendingFavorites(
     String uid,
     List<MemoryDropModel> remote,
@@ -175,6 +233,40 @@ class DropRepositoryImpl implements DropRepository {
     });
   }
 
+  Future<List<MemoryDropModel>> _syncPendingLocks(
+    String uid,
+    List<MemoryDropModel> remote,
+  ) async {
+    final pending = localDataSource.getPendingLocks(uid);
+    if (pending.isEmpty) return remote;
+
+    for (final entry in pending.entries) {
+      final remoteIndex = remote.indexWhere((drop) => drop.id == entry.key);
+      if (remoteIndex < 0 ||
+          (remote[remoteIndex].locked ?? false) == entry.value) {
+        if (localDataSource.getPendingLocks(uid)[entry.key] == entry.value) {
+          await localDataSource.removePendingLock(uid, entry.key);
+        }
+        continue;
+      }
+      try {
+        await remoteDataSource
+            .updateLocked(uid: uid, id: entry.key, locked: entry.value)
+            .timeout(remoteTimeout);
+        if (localDataSource.getPendingLocks(uid)[entry.key] == entry.value) {
+          await localDataSource.removePendingLock(uid, entry.key);
+        }
+      } catch (error) {
+        if (!_isOfflineError(error)) rethrow;
+      }
+    }
+
+    return _overlayPendingLocks(remote, {
+      ...pending,
+      ...localDataSource.getPendingLocks(uid),
+    });
+  }
+
   List<MemoryDropModel> _overlayPendingFavorites(
     List<MemoryDropModel> drops,
     Map<String, bool> pending,
@@ -182,6 +274,16 @@ class DropRepositoryImpl implements DropRepository {
     return drops.map((model) {
       final favorite = pending[model.id];
       return favorite == null ? model : _withFavorite(model, favorite);
+    }).toList();
+  }
+
+  List<MemoryDropModel> _overlayPendingLocks(
+    List<MemoryDropModel> drops,
+    Map<String, bool> pending,
+  ) {
+    return drops.map((model) {
+      final locked = pending[model.id];
+      return locked == null ? model : _withLocked(model, locked);
     }).toList();
   }
 
@@ -193,6 +295,20 @@ class DropRepositoryImpl implements DropRepository {
         location: model.location,
         locked: model.locked,
         isFavorite: isFavorite,
+        createdAt: model.createdAt,
+        latitude: model.latitude,
+        longitude: model.longitude,
+        localPhotoBase64: model.localPhotoBase64,
+      );
+
+  MemoryDropModel _withLocked(MemoryDropModel model, bool locked) =>
+      MemoryDropModel(
+        id: model.id,
+        title: model.title,
+        message: model.message,
+        location: model.location,
+        locked: locked,
+        isFavorite: model.isFavorite,
         createdAt: model.createdAt,
         latitude: model.latitude,
         longitude: model.longitude,

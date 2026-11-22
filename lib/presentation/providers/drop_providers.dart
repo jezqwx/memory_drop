@@ -152,6 +152,36 @@ class DropsNotifier extends AsyncNotifier<List<MemoryDrop>> {
       return false;
     }
   }
+
+  Future<bool> setLocked(MemoryDrop drop, bool locked) async {
+    final uid = _uid;
+    final currentList = state.value;
+    if (uid == null || currentList == null || drop.locked == locked) {
+      return false;
+    }
+
+    final optimisticList = [
+      for (final item in currentList)
+        if (item.id == drop.id) item.copyWith(locked: locked) else item,
+    ];
+    state = AsyncData(optimisticList);
+    try {
+      final updated = await _repository.updateLocked(
+        uid: uid,
+        drop: drop,
+        locked: locked,
+      );
+      if (_uid != uid) return false;
+      state = AsyncData([
+        for (final item in optimisticList)
+          if (item.id == updated.id) updated else item,
+      ]);
+      return true;
+    } catch (_) {
+      if (_uid == uid) state = AsyncData(currentList);
+      return false;
+    }
+  }
 }
 
 final dropsProvider = AsyncNotifierProvider<DropsNotifier, List<MemoryDrop>>(

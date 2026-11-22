@@ -5,5 +5,453 @@ service cloud.firestore {
       allow read, write: if request.auth != null
                          && request.auth.uid == uid;
     }
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function publicProfilePath(uid) {
+      return /databases/$(database)/documents/publicProfiles/$(uid);
+    }
+
+    function handlePath(handle) {
+      return /databases/$(database)/documents/handles/$(handle);
+    }
+
+    function validGiftHandle(handle) {
+      return handle is string &&
+        handle.matches('^[a-z][a-z0-9_]{2,19}$') &&
+        !['admin', 'support', 'memorydrop', 'moderator', 'system'].hasAny([handle]);
+    }
+
+    function capsulePath(capsuleId) {
+      return /databases/$(database)/documents/capsules/$(capsuleId);
+    }
+
+    function contentPath(capsuleId) {
+      return /databases/$(database)/documents/capsules/$(capsuleId)/content/payload;
+    }
+
+    function invitationPath(capsuleId, invitationId) {
+      return /databases/$(database)/documents/capsules/$(capsuleId)/invitations/$(invitationId);
+    }
+
+    function grantPath(capsuleId, uid) {
+      return /databases/$(database)/documents/capsules/$(capsuleId)/grants/$(uid);
+    }
+
+    function inboxPath(uid, invitationId) {
+      return /databases/$(database)/documents/users/$(uid)/inbox/$(invitationId);
+    }
+
+    function tokenPath(tokenId) {
+      return /databases/$(database)/documents/inviteTokens/$(tokenId);
+    }
+
+    function ownerOf(capsuleId) {
+      return signedIn() &&
+        get(capsulePath(capsuleId)).data.ownerUid == request.auth.uid;
+    }
+
+    function validCapsuleFields(data) {
+      return data.keys().hasAll([
+          'ownerUid', 'previewTitle', 'lifecycle', 'conditionType',
+          'unlockAt', 'createdAt', 'schemaVersion'
+        ]) && data.keys().hasOnly([
+          'ownerUid', 'previewTitle', 'lifecycle', 'conditionType',
+          'unlockAt', 'createdAt', 'sealedAt', 'cancelledAt', 'schemaVersion'
+        ]) &&
+        data.ownerUid is string && data.ownerUid.size() > 0 &&
+        data.previewTitle is string && data.previewTitle.size() > 0 &&
+        data.previewTitle.size() <= 120 &&
+        data.conditionType == 'date' && data.unlockAt is timestamp &&
+        data.createdAt is timestamp && data.schemaVersion == 1;
+    }
+
+    function validContentFields(data) {
+      return data.keys().hasAll(['message', 'createdAt', 'schemaVersion']) &&
+        data.keys().hasOnly(['message', 'createdAt', 'schemaVersion']) &&
+        data.message is string && data.message.size() > 0 &&
+        data.message.size() <= 20000 &&
+        data.createdAt is timestamp && data.schemaVersion == 1;
+    }
+
+    function recipientContentAccess(capsuleId, ownerUid) {
+      let grant = get(grantPath(capsuleId, request.auth.uid)).data;
+      let invitation = get(invitationPath(capsuleId, grant.invitationId)).data;
+      return grant.active == true &&
+        grant.recipientUid == request.auth.uid &&
+        grant.ownerUid == ownerUid &&
+        invitation.status == 'accepted' &&
+        invitation.ownerUid == ownerUid &&
+        invitation.recipientUid == request.auth.uid;
+    }
+
+    function contentAccessForExistingCapsule(capsuleId) {
+      let capsule = get(capsulePath(capsuleId)).data;
+      return capsule.ownerUid == request.auth.uid || (
+        capsule.lifecycle == 'sealed' &&
+        capsule.conditionType == 'date' &&
+        request.time >= capsule.unlockAt &&
+        exists(grantPath(capsuleId, request.auth.uid)) &&
+        recipientContentAccess(capsuleId, capsule.ownerUid)
+      );
+    }
+
+    function canReadContent(capsuleId) {
+      return signedIn() && exists(capsulePath(capsuleId)) &&
+        contentAccessForExistingCapsule(capsuleId);
+    }
+
+    match /capsules/{capsuleId} {
+      allow get: if signedIn() && (
+        resource.data.ownerUid == request.auth.uid ||
+        (exists(grantPath(capsuleId, request.auth.uid)) &&
+          get(grantPath(capsuleId, request.auth.uid)).data.active == true)
+      );
+      allow list: if signedIn() && request.query.limit <= 50 &&
+        resource.data.ownerUid == request.auth.uid;
+      allow create: if signedIn() && validCapsuleFields(request.resource.data) &&
+        request.resource.data.ownerUid == request.auth.uid &&
+        request.resource.data.lifecycle == 'draft' &&
+        request.resource.data.createdAt == request.time &&
+        !request.resource.data.keys().hasAny(['sealedAt', 'cancelledAt']);
+      allow update: if signedIn() && resource.data.ownerUid == request.auth.uid &&
+        request.resource.data.ownerUid == resource.data.ownerUid &&
+        validCapsuleFields(request.resource.data) && (
+          (resource.data.lifecycle == 'draft' &&
+            request.resource.data.lifecycle == 'draft' &&
+            request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['previewTitle', 'unlockAt'])) ||
+          (resource.data.lifecycle == 'draft' &&
+            request.resource.data.lifecycle == 'sealed' &&
+            request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['lifecycle', 'sealedAt']) &&
+            request.resource.data.sealedAt == request.time &&
+            exists(contentPath(capsuleId))) ||
+          (resource.data.lifecycle == 'sealed' &&
+            request.resource.data.lifecycle == 'cancelled' &&
+            request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['lifecycle', 'cancelledAt']) &&
+            request.resource.data.cancelledAt == request.time)
+        );
+      allow delete: if false;
+
+      match /content/{contentId} {
+        allow get: if contentId == 'payload' && canReadContent(capsuleId);
+        allow list: if false;
+        allow create: if contentId == 'payload' && signedIn() &&
+          getAfter(capsulePath(capsuleId)).data.ownerUid == request.auth.uid &&
+          getAfter(capsulePath(capsuleId)).data.lifecycle == 'draft' &&
+          validContentFields(request.resource.data) &&
+          request.resource.data.createdAt == request.time;
+        allow update: if contentId == 'payload' && ownerOf(capsuleId) &&
+          get(capsulePath(capsuleId)).data.lifecycle == 'draft' &&
+          validContentFields(request.resource.data) &&
+          request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['message']);
+        allow delete: if false;
+      }
+
+      match /invitations/{invitationId} {
+        function validInvitation(data) {
+          return data.keys().hasAll([
+              'ownerUid', 'channel', 'status', 'createdAt', 'schemaVersion'
+            ]) && data.keys().hasOnly([
+              'capsuleId', 'ownerUid', 'recipientUid', 'channel', 'status', 'tokenId',
+              'createdAt', 'acceptedAt', 'declinedAt', 'revokedAt',
+              'schemaVersion'
+            ]) && data.ownerUid is string && data.ownerUid.size() > 0 &&
+            (!data.keys().hasAny(['capsuleId']) ||
+              data.capsuleId == capsuleId) &&
+            data.channel in ['account', 'link'] &&
+            data.status in ['pending', 'accepted', 'declined', 'revoked'] &&
+            data.createdAt is timestamp && data.schemaVersion == 1;
+        }
+
+        function validNewInvitation() {
+          return validInvitation(request.resource.data) &&
+            request.resource.data.ownerUid == request.auth.uid &&
+            request.resource.data.status == 'pending' &&
+            request.resource.data.createdAt == request.time &&
+            !request.resource.data.keys().hasAny([
+              'acceptedAt', 'declinedAt', 'revokedAt'
+            ]) &&
+            get(capsulePath(capsuleId)).data.lifecycle == 'sealed' &&
+            get(capsulePath(capsuleId)).data.ownerUid == request.auth.uid &&
+            ((request.resource.data.channel == 'account' &&
+              invitationId == capsuleId + '_' +
+                request.resource.data.recipientUid &&
+              request.resource.data.capsuleId == capsuleId &&
+              request.resource.data.keys().hasAll(['recipientUid']) &&
+              request.resource.data.recipientUid is string &&
+              request.resource.data.recipientUid.size() > 0 &&
+              request.resource.data.recipientUid != request.auth.uid &&
+              exists(publicProfilePath(request.resource.data.recipientUid)) &&
+              get(publicProfilePath(request.resource.data.recipientUid)).data.uid ==
+                request.resource.data.recipientUid &&
+              !exists(inboxPath(request.resource.data.recipientUid, invitationId)) &&
+              getAfter(inboxPath(request.resource.data.recipientUid, invitationId))
+                .data.capsuleId == capsuleId &&
+              getAfter(inboxPath(request.resource.data.recipientUid, invitationId))
+                .data.ownerUid == request.auth.uid &&
+              getAfter(inboxPath(request.resource.data.recipientUid, invitationId))
+                .data.channel == 'account' &&
+              !request.resource.data.keys().hasAny(['tokenId'])) ||
+             (request.resource.data.channel == 'link' &&
+              !request.resource.data.keys().hasAny(['recipientUid']) &&
+              request.resource.data.tokenId is string &&
+              getAfter(tokenPath(request.resource.data.tokenId)).data.state == 'unused' &&
+              getAfter(tokenPath(request.resource.data.tokenId)).data.capsuleId == capsuleId &&
+              getAfter(tokenPath(request.resource.data.tokenId)).data.invitationId == invitationId));
+        }
+
+        function claimLink() {
+          return resource.data.channel == 'link' &&
+            resource.data.status == 'pending' &&
+            resource.data.get('recipientUid', null) == null &&
+            request.auth.uid != resource.data.ownerUid &&
+            request.resource.data.recipientUid == request.auth.uid &&
+            request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['recipientUid']) &&
+            get(capsulePath(capsuleId)).data.lifecycle == 'sealed' &&
+            get(tokenPath(resource.data.tokenId)).data.state == 'unused' &&
+            get(tokenPath(resource.data.tokenId)).data.expiresAt > request.time &&
+            getAfter(tokenPath(resource.data.tokenId)).data.state == 'claimed' &&
+            getAfter(tokenPath(resource.data.tokenId)).data.claimedByUid == request.auth.uid &&
+            !exists(inboxPath(request.auth.uid, invitationId)) &&
+            getAfter(inboxPath(request.auth.uid, invitationId)).data.capsuleId == capsuleId &&
+            getAfter(inboxPath(request.auth.uid, invitationId)).data.ownerUid == resource.data.ownerUid &&
+            getAfter(inboxPath(request.auth.uid, invitationId)).data.channel == 'link';
+        }
+
+        function accept() {
+          return resource.data.status == 'pending' &&
+            resource.data.recipientUid == request.auth.uid &&
+            request.resource.data.status == 'accepted' &&
+            request.resource.data.acceptedAt == request.time &&
+            request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['status', 'acceptedAt']) &&
+            get(capsulePath(capsuleId)).data.lifecycle == 'sealed' &&
+            (!exists(grantPath(capsuleId, request.auth.uid)) ||
+              get(grantPath(capsuleId, request.auth.uid)).data.active == false) &&
+            getAfter(grantPath(capsuleId, request.auth.uid)).data.active == true &&
+            getAfter(grantPath(capsuleId, request.auth.uid)).data.invitationId == invitationId;
+        }
+
+        function decline() {
+          return resource.data.status == 'pending' &&
+            resource.data.recipientUid == request.auth.uid &&
+            request.resource.data.status == 'declined' &&
+            request.resource.data.declinedAt == request.time &&
+            request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['status', 'declinedAt']);
+        }
+
+        function revoke() {
+          return resource.data.ownerUid == request.auth.uid &&
+            resource.data.status in ['pending', 'accepted'] &&
+            request.resource.data.status == 'revoked' &&
+            request.resource.data.revokedAt == request.time &&
+            request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['status', 'revokedAt']) &&
+            (resource.data.status != 'accepted' ||
+              getAfter(grantPath(capsuleId, resource.data.recipientUid)).data.active == false) &&
+            (resource.data.channel != 'link' ||
+              get(tokenPath(resource.data.tokenId)).data.state != 'unused' ||
+              getAfter(tokenPath(resource.data.tokenId)).data.state == 'revoked');
+        }
+
+        allow get: if signedIn() && (
+          ownerOf(capsuleId) ||
+          (resource != null &&
+            resource.data.get('recipientUid', null) == request.auth.uid)
+        );
+        allow list: if ownerOf(capsuleId) && request.query.limit <= 50;
+        allow create: if signedIn() && validNewInvitation();
+        allow update: if signedIn() && validInvitation(request.resource.data) &&
+          (claimLink() || accept() || decline() || revoke());
+        allow delete: if false;
+      }
+
+      match /grants/{recipientUid} {
+        allow get: if signedIn() && (
+          ownerOf(capsuleId) || request.auth.uid == recipientUid
+        );
+        allow list: if ownerOf(capsuleId) && request.query.limit <= 50;
+        allow create: if signedIn() && request.auth.uid == recipientUid &&
+          request.resource.data.keys().hasAll([
+            'ownerUid', 'recipientUid', 'invitationId', 'active',
+            'acceptedAt', 'schemaVersion'
+          ]) && request.resource.data.keys().hasOnly([
+            'ownerUid', 'recipientUid', 'invitationId', 'active',
+            'acceptedAt', 'schemaVersion'
+          ]) && request.resource.data.recipientUid == recipientUid &&
+          request.resource.data.ownerUid == get(capsulePath(capsuleId)).data.ownerUid &&
+          request.resource.data.active == true &&
+          request.resource.data.acceptedAt == request.time &&
+          request.resource.data.schemaVersion == 1 &&
+          get(capsulePath(capsuleId)).data.lifecycle == 'sealed' &&
+          get(invitationPath(capsuleId, request.resource.data.invitationId)).data.status == 'pending' &&
+          get(invitationPath(capsuleId, request.resource.data.invitationId)).data.recipientUid == recipientUid &&
+          getAfter(invitationPath(capsuleId, request.resource.data.invitationId)).data.status == 'accepted';
+        allow update: if (
+          ownerOf(capsuleId) && resource.data.active == true &&
+          request.resource.data.active == false &&
+          request.resource.data.revokedAt == request.time &&
+          request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['active', 'revokedAt']) &&
+          get(invitationPath(capsuleId, resource.data.invitationId)).data.status == 'accepted' &&
+          getAfter(invitationPath(capsuleId, resource.data.invitationId)).data.status == 'revoked'
+        ) || (
+          signedIn() && request.auth.uid == recipientUid &&
+          resource.data.active == false &&
+          request.resource.data.active == true &&
+          request.resource.data.ownerUid == resource.data.ownerUid &&
+          request.resource.data.recipientUid == recipientUid &&
+          request.resource.data.invitationId != resource.data.invitationId &&
+          request.resource.data.acceptedAt == request.time &&
+          request.resource.data.schemaVersion == 1 &&
+          !request.resource.data.keys().hasAny(['revokedAt']) &&
+          request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['active', 'invitationId', 'acceptedAt', 'revokedAt']) &&
+          get(capsulePath(capsuleId)).data.lifecycle == 'sealed' &&
+          get(invitationPath(capsuleId, resource.data.invitationId)).data.status == 'revoked' &&
+          get(invitationPath(capsuleId, request.resource.data.invitationId)).data.status == 'pending' &&
+          get(invitationPath(capsuleId, request.resource.data.invitationId)).data.recipientUid == recipientUid &&
+          get(invitationPath(capsuleId, request.resource.data.invitationId)).data.ownerUid == resource.data.ownerUid &&
+          getAfter(invitationPath(capsuleId, request.resource.data.invitationId)).data.status == 'accepted'
+        );
+        allow delete: if false;
+      }
+    }
+
+    match /inviteTokens/{tokenId} {
+      function linkedInvitation(data) {
+        return invitationPath(data.capsuleId, data.invitationId);
+      }
+
+      allow get: if signedIn() && (
+        !exists(tokenPath(tokenId)) ||
+        resource.data.ownerUid == request.auth.uid ||
+        resource.data.state != 'unused' ||
+        get(capsulePath(resource.data.capsuleId)).data.lifecycle == 'sealed'
+      );
+      allow list: if false;
+      allow create: if signedIn() &&
+        tokenId.matches('^[A-Za-z0-9_-]{32}$') &&
+        request.resource.data.keys().hasAll([
+          'capsuleId', 'invitationId', 'ownerUid', 'previewTitle', 'state',
+          'createdAt', 'expiresAt', 'schemaVersion'
+        ]) && request.resource.data.keys().hasOnly([
+          'capsuleId', 'invitationId', 'ownerUid', 'previewTitle', 'state',
+          'createdAt', 'expiresAt', 'schemaVersion'
+        ]) && request.resource.data.ownerUid == request.auth.uid &&
+        request.resource.data.previewTitle ==
+          get(capsulePath(request.resource.data.capsuleId)).data.previewTitle &&
+        request.resource.data.state == 'unused' &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.expiresAt is timestamp &&
+        request.resource.data.expiresAt > request.time &&
+        request.resource.data.expiresAt <= request.time + duration.value(30, 'd') &&
+        request.resource.data.schemaVersion == 1 &&
+        ownerOf(request.resource.data.capsuleId) &&
+        get(capsulePath(request.resource.data.capsuleId)).data.lifecycle == 'sealed' &&
+        getAfter(linkedInvitation(request.resource.data)).data.channel == 'link' &&
+        getAfter(linkedInvitation(request.resource.data)).data.tokenId == tokenId;
+      allow update: if signedIn() && resource.data.state == 'unused' &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'state', 'claimedByUid', 'claimedAt'
+        ]) && (
+          (request.resource.data.state == 'claimed' &&
+            request.auth.uid != resource.data.ownerUid &&
+            resource.data.expiresAt > request.time &&
+            request.resource.data.claimedByUid == request.auth.uid &&
+            request.resource.data.claimedAt == request.time &&
+            get(linkedInvitation(resource.data)).data.status == 'pending' &&
+            get(linkedInvitation(resource.data)).data.get('recipientUid', null) == null &&
+            getAfter(linkedInvitation(resource.data)).data.recipientUid == request.auth.uid &&
+            !exists(inboxPath(request.auth.uid, resource.data.invitationId)) &&
+            getAfter(inboxPath(request.auth.uid, resource.data.invitationId)).data.channel == 'link' &&
+            getAfter(inboxPath(request.auth.uid, resource.data.invitationId)).data.capsuleId == resource.data.capsuleId) ||
+          (request.auth.uid == resource.data.ownerUid &&
+            request.resource.data.state == 'revoked' &&
+            getAfter(linkedInvitation(resource.data)).data.status == 'revoked') ||
+          (request.auth.uid == resource.data.ownerUid &&
+            request.resource.data.state == 'expired' &&
+            resource.data.expiresAt <= request.time)
+        );
+      allow delete: if false;
+    }
+
+    match /users/{uid}/inbox/{invitationId} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow list: if signedIn() && request.auth.uid == uid &&
+        request.query.limit <= 50;
+      allow create: if signedIn() &&
+        !exists(inboxPath(uid, invitationId)) &&
+        request.resource.data.keys().hasAll([
+          'capsuleId', 'ownerUid', 'previewTitle', 'channel',
+          'createdAt', 'schemaVersion'
+        ]) && request.resource.data.keys().hasOnly([
+          'capsuleId', 'ownerUid', 'previewTitle', 'channel',
+          'createdAt', 'schemaVersion'
+        ]) && request.resource.data.schemaVersion == 1 &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.ownerUid ==
+          get(capsulePath(request.resource.data.capsuleId)).data.ownerUid &&
+        request.resource.data.previewTitle ==
+          get(capsulePath(request.resource.data.capsuleId)).data.previewTitle &&
+        getAfter(invitationPath(request.resource.data.capsuleId, invitationId))
+          .data.recipientUid == uid &&
+        getAfter(invitationPath(request.resource.data.capsuleId, invitationId))
+          .data.status == 'pending' &&
+        getAfter(invitationPath(request.resource.data.capsuleId, invitationId))
+          .data.channel == request.resource.data.channel &&
+        ((request.resource.data.channel == 'account' &&
+          request.auth.uid == request.resource.data.ownerUid &&
+          invitationId == request.resource.data.capsuleId + '_' + uid &&
+          !exists(invitationPath(request.resource.data.capsuleId, invitationId)) &&
+          getAfter(invitationPath(request.resource.data.capsuleId, invitationId))
+            .data.capsuleId == request.resource.data.capsuleId) ||
+         (request.resource.data.channel == 'link' && request.auth.uid == uid));
+      allow update, delete: if false;
+    }
+
+    match /publicProfiles/{uid} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn() && request.auth.uid == uid &&
+        request.resource.data.keys().hasAll([
+          'uid', 'handle', 'createdAt', 'schemaVersion'
+        ]) && request.resource.data.keys().hasOnly([
+          'uid', 'handle', 'displayName', 'createdAt', 'schemaVersion'
+        ]) && request.resource.data.uid == uid &&
+        validGiftHandle(request.resource.data.handle) &&
+        (!request.resource.data.keys().hasAny(['displayName']) ||
+          (request.resource.data.displayName is string &&
+            request.resource.data.displayName.size() > 0 &&
+            request.resource.data.displayName.size() <= 80)) &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.schemaVersion == 1 &&
+        !exists(handlePath(request.resource.data.handle)) &&
+        getAfter(handlePath(request.resource.data.handle)).data.uid == uid;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    match /handles/{handle} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn() && validGiftHandle(handle) &&
+        request.resource.data.keys().hasAll(['uid', 'schemaVersion']) &&
+        request.resource.data.keys().hasOnly(['uid', 'schemaVersion']) &&
+        request.resource.data.uid == request.auth.uid &&
+        request.resource.data.schemaVersion == 1 &&
+        !exists(publicProfilePath(request.auth.uid)) &&
+        getAfter(publicProfilePath(request.auth.uid)).data.handle == handle &&
+        getAfter(publicProfilePath(request.auth.uid)).data.uid == request.auth.uid;
+      allow update, delete: if false;
+    }
   }
 }

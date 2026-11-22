@@ -396,6 +396,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moreOptions => 'More options';
 
   @override
+  String get dropCloseAction => 'Close memory';
+
+  @override
+  String get dropOpenAction => 'Open memory';
+
+  @override
+  String get dropShareAsCapsule => 'Share as a capsule';
+
+  @override
+  String get dropShareLockedTitle => 'Open this memory first?';
+
+  @override
+  String get dropShareLockedMessage =>
+      'Its contents are hidden. Open the memory to copy its title and text into a new gift capsule.';
+
+  @override
+  String get dropLockUpdateError => 'Could not update this memory. Try again.';
+
+  @override
+  String get giftLocalPhotoNotShared =>
+      'The photo stays on this device and will not be included in the gift capsule.';
+
+  @override
   String get dropLockedTitle => 'This memory is still locked';
 
   @override
@@ -638,4 +661,442 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get languageSubtitle => 'Russian / English';
+
+  @override
+  String get giftCreateAction => 'Create capsule';
+
+  @override
+  String get giftMyCapsules => 'My capsules';
+
+  @override
+  String get giftCreateTitle => 'Create capsule';
+
+  @override
+  String get giftCreateSubtitle => 'A memory for someone to open later';
+
+  @override
+  String get giftPreviewTitle => 'Capsule title';
+
+  @override
+  String get giftPreviewHint => 'A title the recipient may see';
+
+  @override
+  String get giftPreviewNotice =>
+      'The recipient may see this title before opening the capsule. Keep the secret in the message.';
+
+  @override
+  String get giftSecretMessage => 'Secret message';
+
+  @override
+  String get giftMessageHint =>
+      'Write what the recipient will read in the future…';
+
+  @override
+  String get giftOpenDate => 'Opening date and time';
+
+  @override
+  String get giftChooseDate => 'Choose date';
+
+  @override
+  String get giftChooseTime => 'Choose time';
+
+  @override
+  String get giftLockNotice =>
+      'After sealing, the capsule cannot be edited. The recipient can read the message only after the selected date and time.';
+
+  @override
+  String get giftSaveDraft => 'Save draft';
+
+  @override
+  String get giftSeal => 'Seal capsule';
+
+  @override
+  String get giftDraftSaved => 'Draft saved';
+
+  @override
+  String get giftSealedSuccess => 'Capsule sealed';
+
+  @override
+  String get giftDraft => 'Draft';
+
+  @override
+  String get giftSealed => 'Sealed';
+
+  @override
+  String get giftCancelled => 'Cancelled';
+
+  @override
+  String get giftEmpty => 'No gift capsules yet';
+
+  @override
+  String get giftViewList => 'View capsules';
+
+  @override
+  String get giftEditDraft => 'Edit draft';
+
+  @override
+  String get giftTitleRequired => 'Enter a capsule title';
+
+  @override
+  String get giftMessageRequired => 'Enter a secret message';
+
+  @override
+  String get giftTitleTooLong => 'Title must be 120 characters or less';
+
+  @override
+  String get giftMessageTooLong => 'Message must be 20,000 characters or less';
+
+  @override
+  String get giftDateRequired => 'Choose an opening date and time';
+
+  @override
+  String get giftDateInvalid => 'Choose a future date and time';
+
+  @override
+  String get giftNotAuthenticated => 'Sign in to create a gift capsule';
+
+  @override
+  String get giftPermissionDenied =>
+      'You do not have access to this capsule, or it can no longer be edited.';
+
+  @override
+  String get giftOffline =>
+      'No connection. Connect to the internet and try again.';
+
+  @override
+  String get giftSaveError => 'Could not save the capsule. Please try again.';
+
+  @override
+  String get giftDetails => 'Capsule details';
+
+  @override
+  String get giftOpenOn => 'Opens on';
+
+  @override
+  String get giftNoSharingYet => 'Choose a recipient to send this capsule.';
+
+  @override
+  String get giftInvitationExpired => 'This invitation has expired.';
+
+  @override
+  String get giftInvitationRevoked => 'This invitation was revoked.';
+
+  @override
+  String get giftCapsuleLocked => 'This capsule is still locked.';
+
+  @override
+  String get memoryDropId => 'Memory Drop ID';
+
+  @override
+  String get createMemoryDropId => 'Create ID';
+
+  @override
+  String get yourUniqueId => 'Your unique ID';
+
+  @override
+  String get idAlreadyTaken => 'This ID is already taken';
+
+  @override
+  String get idAvailable => 'ID may be available';
+
+  @override
+  String get findUser => 'Find a person';
+
+  @override
+  String get whoToSendMemory => 'Who would you like to send this memory to?';
+
+  @override
+  String get enterMemoryDropId => 'Enter a Memory Drop ID';
+
+  @override
+  String get userNotFound => 'No person found with this ID';
+
+  @override
+  String get selectRecipient => 'Select';
+
+  @override
+  String get recipientSelected => 'Recipient selected';
+
+  @override
+  String get copyId => 'Copy';
+
+  @override
+  String get copiedId => 'Copied';
+
+  @override
+  String get retryAction => 'Retry';
+
+  @override
+  String get noConnection => 'No connection';
+
+  @override
+  String get idSetupDescription =>
+      'Create a unique ID so friends can find you and send memories.';
+
+  @override
+  String get idPublicNotice =>
+      'Your ID is visible to other Memory Drop users in exact search.';
+
+  @override
+  String get idFormatHint =>
+      '3–20 characters. Start with a letter; use a–z, 0–9 and _.';
+
+  @override
+  String get publicNameOptional => 'Public name (optional)';
+
+  @override
+  String get idInvalid =>
+      'Use 3–20 lowercase letters, digits or _, starting with a letter.';
+
+  @override
+  String get idReserved => 'This ID is unavailable';
+
+  @override
+  String get idCreateFailed => 'Could not create ID. Please try again.';
+
+  @override
+  String get idCreated => 'Memory Drop ID created';
+
+  @override
+  String get selectedNotSent =>
+      'Selected for this capsule. The invitation has not been sent yet.';
+
+  @override
+  String get chooseRecipient => 'Choose recipient';
+
+  @override
+  String get giftSendMemory => 'Send memory';
+
+  @override
+  String get giftSend => 'Send';
+
+  @override
+  String get giftCancelAction => 'Cancel';
+
+  @override
+  String get giftSendConfirmTitle => 'Send capsule?';
+
+  @override
+  String giftSendConfirm(String recipient) {
+    return 'Send this capsule to $recipient?';
+  }
+
+  @override
+  String get giftSentSuccess => 'Invitation sent';
+
+  @override
+  String get giftAlreadySent => 'An invitation already exists for this person';
+
+  @override
+  String get giftCheckingInvitation => 'Checking invitation…';
+
+  @override
+  String get giftReceived => 'Received';
+
+  @override
+  String get giftSent => 'Sent';
+
+  @override
+  String get giftInboxEmpty => 'Memories shared with you will appear here';
+
+  @override
+  String get giftSentEmpty => 'Invitations you send will appear here';
+
+  @override
+  String get giftFrom => 'From';
+
+  @override
+  String get giftTo => 'To';
+
+  @override
+  String get giftSenderFallback => 'Memory Drop user';
+
+  @override
+  String get giftInvitationTitle => 'Someone sent you a memory';
+
+  @override
+  String get giftPending => 'Waiting for acceptance';
+
+  @override
+  String get giftAccepted => 'Accepted';
+
+  @override
+  String get giftDeclined => 'Declined';
+
+  @override
+  String get giftRevoked => 'Revoked';
+
+  @override
+  String get giftAccept => 'Accept';
+
+  @override
+  String get giftDecline => 'Decline';
+
+  @override
+  String get giftRevoke => 'Revoke invitation';
+
+  @override
+  String get giftRevokeConfirm => 'Revoke this invitation?';
+
+  @override
+  String get giftAcceptedSuccess => 'Memory added to Received';
+
+  @override
+  String get giftDeclinedSuccess => 'Invitation declined';
+
+  @override
+  String get giftRevokedSuccess => 'Invitation revoked';
+
+  @override
+  String get giftLockedUntilDate => 'Locked until the opening date';
+
+  @override
+  String get giftCanOpen => 'Ready to open';
+
+  @override
+  String get giftOpenMemory => 'Open memory';
+
+  @override
+  String get giftWaitingMoment => 'This memory is waiting for its moment.';
+
+  @override
+  String get giftTimeHasCome => 'The moment is here!';
+
+  @override
+  String get giftCheckingAccess => 'Checking access…';
+
+  @override
+  String get giftMemoryOpened => 'Memory opened';
+
+  @override
+  String get giftReturnReceived => 'Back to Received';
+
+  @override
+  String get giftCreatedOn => 'Created';
+
+  @override
+  String get giftOfflineOpening =>
+      'Connect to the internet to open this memory.';
+
+  @override
+  String get giftInvitationMissing => 'This invitation is no longer available.';
+
+  @override
+  String giftCountdownDaysHours(int days, int hours) {
+    return 'Opens in $days d $hours h';
+  }
+
+  @override
+  String giftCountdownHoursMinutes(int hours, int minutes) {
+    return 'Opens in $hours h $minutes min';
+  }
+
+  @override
+  String giftCountdownMinutesSeconds(int minutes, int seconds) {
+    return 'Opens in $minutes min $seconds sec';
+  }
+
+  @override
+  String get giftOpeningCondition => 'Opens on the selected date';
+
+  @override
+  String get giftInvitationStatus => 'Invitation status';
+
+  @override
+  String get giftShareCapsule => 'Share capsule';
+
+  @override
+  String get giftShareTitle => 'Share a memory';
+
+  @override
+  String get giftShareDescription =>
+      'Send an invitation to the person you created this capsule for.';
+
+  @override
+  String get giftViaAccount => 'With Memory Drop ID';
+
+  @override
+  String get giftViaLinkCode => 'With a link or code';
+
+  @override
+  String get giftCreateInvitation => 'Create invitation';
+
+  @override
+  String get giftCopyCode => 'Copy code';
+
+  @override
+  String get giftCopyLink => 'Copy link';
+
+  @override
+  String get giftShareLinkAction => 'Share link';
+
+  @override
+  String get giftShareAction => 'Share';
+
+  @override
+  String get giftClaimMemory => 'Receive a memory';
+
+  @override
+  String get giftPasteCode => 'Paste invitation code';
+
+  @override
+  String get giftContinue => 'Continue';
+
+  @override
+  String get giftPaste => 'Paste';
+
+  @override
+  String get giftClear => 'Clear';
+
+  @override
+  String get giftReceiveCapsule => 'Receive capsule';
+
+  @override
+  String get giftClaimConfirm => 'Receive and accept this capsule?';
+
+  @override
+  String get giftLinkNotice =>
+      'Anyone with this unaddressed code can claim the invitation first. Share it only with the intended person.';
+
+  @override
+  String get giftLinkUnavailable =>
+      'HTTPS links are not configured yet. Share the code and ask the recipient to paste it into Memory Drop.';
+
+  @override
+  String get giftCopied => 'Copied';
+
+  @override
+  String get giftCodeInvalid => 'This invitation is invalid.';
+
+  @override
+  String get giftAlreadyClaimed => 'This invitation has already been used.';
+
+  @override
+  String get giftLinkChannel => 'Via code';
+
+  @override
+  String get giftRevokeLink => 'Revoke link';
+
+  @override
+  String get giftShareInstructions =>
+      'Open Memory Drop ? My Drops ? Receive a memory, then paste this code:';
+
+  @override
+  String get giftTokenExpires => 'Code expires';
+
+  @override
+  String get giftClaimedSuccess => 'Memory added to Received';
+
+  @override
+  String get giftPreview => 'Invitation preview';
+
+  @override
+  String get giftClaimManualHint => 'Paste the full 32-character code.';
+
+  @override
+  String get giftShareFailed =>
+      'Could not open the share sheet. Copy the code instead.';
+
+  @override
+  String get giftAwaitingClaim => 'Awaiting recipient';
 }

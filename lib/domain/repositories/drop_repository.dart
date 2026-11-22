@@ -20,4 +20,10 @@ abstract class DropRepository {
     required MemoryDrop drop,
     required bool isFavorite,
   });
+
+  Future<MemoryDrop> updateLocked({
+    required String uid,
+    required MemoryDrop drop,
+    required bool locked,
+  });
 }

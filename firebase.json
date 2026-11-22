@@ -1,1 +1,54 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"memorydrop-abc69","appId":"1:260895266899:android:182967424802094e774ea6","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"memorydrop-abc69","configurations":{"android":"1:260895266899:android:182967424802094e774ea6","web":"1:260895266899:web:21a378d4d7174d4b774ea6"}}}}}}
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "memorydrop-abc69",
+          "appId": "1:260895266899:android:182967424802094e774ea6",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "memorydrop-abc69",
+          "configurations": {
+            "android": "1:260895266899:android:182967424802094e774ea6",
+            "web": "1:260895266899:web:21a378d4d7174d4b774ea6"
+          }
+        }
+      }
+    }
+  },
+  "firestore": {
+    "database": "(default)",
+    "rules": "firestore.rules"
+  },
+  "hosting": {
+    "site": "memorydrop-abc69",
+    "public": "hosting",
+    "ignore": ["firebase.json", "**/node_modules/**"],
+    "headers": [
+      {
+        "source": "/gift/claim/**",
+        "headers": [
+          { "key": "Cache-Control", "value": "no-store" },
+          { "key": "Referrer-Policy", "value": "no-referrer" },
+          { "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }
+        ]
+      },
+      {
+        "source": "/.well-known/assetlinks.json",
+        "headers": [
+          { "key": "Content-Type", "value": "application/json; charset=utf-8" },
+          { "key": "Cache-Control", "value": "public, max-age=300" }
+        ]
+      }
+    ],
+    "rewrites": [
+      { "source": "/gift/claim/**", "destination": "/gift_claim.html" }
+    ]
+  },
+  "emulators": {
+    "hosting": { "port": 5000 }
+  }
+}

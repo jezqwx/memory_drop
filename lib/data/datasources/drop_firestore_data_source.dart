@@ -69,6 +69,13 @@ class DropFirestoreDataSource implements DropCloudDataSource {
     required bool isFavorite,
   }) => _drops(uid).doc(id).update({'isFavorite': isFavorite});
 
+  @override
+  Future<void> updateLocked({
+    required String uid,
+    required String id,
+    required bool locked,
+  }) => _drops(uid).doc(id).update({'locked': locked});
+
   MemoryDropModel _fromDocument(
     QueryDocumentSnapshot<Map<String, dynamic>> document,
   ) {

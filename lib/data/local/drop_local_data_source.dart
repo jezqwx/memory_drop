@@ -9,6 +9,7 @@ class DropLocalDataSource {
 
   String _dropsKey(String uid) => 'drops_$uid';
   String _pendingFavoritesKey(String uid) => 'pending_favorites_$uid';
+  String _pendingLocksKey(String uid) => 'pending_locks_$uid';
 
   bool hasCache(String uid) => _box.containsKey(_dropsKey(uid));
 
@@ -43,8 +44,27 @@ class DropLocalDataSource {
     await _box.put(_pendingFavoritesKey(uid), pending);
   }
 
+  Map<String, bool> getPendingLocks(String uid) {
+    final data = _box.get(_pendingLocksKey(uid));
+    if (data is! Map) return {};
+    return data.map((key, value) => MapEntry(key.toString(), value == true));
+  }
+
+  Future<void> queueLock(String uid, String id, bool locked) async {
+    final pending = getPendingLocks(uid);
+    pending[id] = locked;
+    await _box.put(_pendingLocksKey(uid), pending);
+  }
+
+  Future<void> removePendingLock(String uid, String id) async {
+    final pending = getPendingLocks(uid);
+    pending.remove(id);
+    await _box.put(_pendingLocksKey(uid), pending);
+  }
+
   Future<void> clearCache(String uid) async {
     await _box.delete(_dropsKey(uid));
     await _box.delete(_pendingFavoritesKey(uid));
+    await _box.delete(_pendingLocksKey(uid));
   }
 }

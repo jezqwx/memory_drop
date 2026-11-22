@@ -20,4 +20,10 @@ abstract class DropCloudDataSource {
     required String id,
     required bool isFavorite,
   });
+
+  Future<void> updateLocked({
+    required String uid,
+    required String id,
+    required bool locked,
+  });
 }

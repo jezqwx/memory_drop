@@ -7,6 +7,7 @@ class FakeDropCloudDataSource implements DropCloudDataSource {
   Object? readError;
   Object? createError;
   Object? favoriteError;
+  Object? lockError;
 
   void seed(String uid, MemoryDropModel drop) {
     _dropsByUid.putIfAbsent(uid, () => {})[drop.id!] = drop;
@@ -66,6 +67,28 @@ class FakeDropCloudDataSource implements DropCloudDataSource {
       location: drop.location,
       locked: drop.locked,
       isFavorite: isFavorite,
+      createdAt: drop.createdAt,
+      latitude: drop.latitude,
+      longitude: drop.longitude,
+    );
+  }
+
+  @override
+  Future<void> updateLocked({
+    required String uid,
+    required String id,
+    required bool locked,
+  }) async {
+    if (lockError case final error?) throw error;
+    final drop = _dropsByUid[uid]?[id];
+    if (drop == null) throw StateError('Drop not found');
+    _dropsByUid[uid]![id] = MemoryDropModel(
+      id: drop.id,
+      title: drop.title,
+      message: drop.message,
+      location: drop.location,
+      locked: locked,
+      isFavorite: drop.isFavorite,
       createdAt: drop.createdAt,
       latitude: drop.latitude,
       longitude: drop.longitude,

@@ -43,6 +43,22 @@
       },
       "oauth_client": [
         {
+          "client_id": "260895266899-9b6kmbrjso9c2nqrb2ipsg5c5uk74mq8.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.gulsezim.memorydrop",
+            "certificate_hash": "9ebcc8ce2df64e16060b8b7e46b563b9410f1549"
+          }
+        },
+        {
+          "client_id": "260895266899-eibvivg4fcjir0nnrgamm99m1qhig4pt.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.gulsezim.memorydrop",
+            "certificate_hash": "df6d917b703e6111d5d2cd52b0d5021444caf978"
+          }
+        },
+        {
           "client_id": "260895266899-l9j4e4cmbdad6djh93ockbs9eue5sres.apps.googleusercontent.com",
           "client_type": 3
         }

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../domain/entities/memory_drop.dart';
 import '../../l10n/app_localizations.dart';
+import '../../core/config/gift_capsules_feature.dart';
 import '../models/location_selection.dart';
 import '../providers/auth_provider.dart';
 import '../providers/drop_providers.dart';
@@ -12,6 +13,7 @@ import '../widgets/animated_favorite_button.dart';
 import '../widgets/auth_required_view.dart';
 import '../widgets/drop_photo.dart';
 import '../widgets/memory_map_preview.dart';
+import 'create_gift_capsule_screen.dart';
 import 'fullscreen_image_view.dart';
 
 class DropDetailsScreen extends ConsumerWidget {
@@ -89,6 +91,8 @@ class _NotFoundState extends StatelessWidget {
   );
 }
 
+enum _DropMenuAction { toggleLock, shareAsCapsule }
+
 class _DropContent extends ConsumerWidget {
   const _DropContent({required this.drop});
 
@@ -99,6 +103,140 @@ class _DropContent extends ConsumerWidget {
       context.pop();
     } else {
       context.go('/drops');
+    }
+  }
+
+  Future<bool> _setLocked(
+    BuildContext context,
+    WidgetRef ref,
+    bool locked,
+  ) async {
+    final saved = await ref
+        .read(dropsProvider.notifier)
+        .setLocked(drop, locked);
+    if (!saved && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context)!.dropLockUpdateError),
+        ),
+      );
+    }
+    return saved;
+  }
+
+  Future<void> _shareAsCapsule(BuildContext context, WidgetRef ref) async {
+    if (!ref.read(giftCapsulesEnabledProvider)) return;
+    final router = GoRouter.of(context);
+    final sourceRoute = ModalRoute.of(context);
+    if (drop.locked) {
+      final strings = AppLocalizations.of(context)!;
+      final open = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(strings.dropShareLockedTitle),
+          content: Text(strings.dropShareLockedMessage),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: Text(strings.giftCancelAction),
+            ),
+            FilledButton(
+              key: const Key('drop_share_unlock_confirm'),
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: Text(strings.dropOpenAction),
+            ),
+          ],
+        ),
+      );
+      if (open != true || !context.mounted) return;
+      if (!await _setLocked(context, ref, false)) return;
+    }
+    if (sourceRoute?.isCurrent != true) return;
+    router.push(
+      '/gift-capsules/create',
+      extra: GiftCapsulePrefill(
+        title: drop.title,
+        message: drop.message,
+        hasLocalPhoto: drop.photoBytes != null,
+      ),
+    );
+  }
+
+  Future<void> _showMenu(BuildContext context, WidgetRef ref) async {
+    final strings = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final action = await showModalBottomSheet<_DropMenuAction>(
+      context: context,
+      isDismissible: true,
+      showDragHandle: true,
+      backgroundColor: theme.colorScheme.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      constraints: BoxConstraints(
+        maxWidth: 540,
+        maxHeight: MediaQuery.sizeOf(context).height * 0.85,
+      ),
+      builder: (sheetContext) => SafeArea(
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+                  child: Text(
+                    strings.moreOptions,
+                    style: theme.textTheme.titleMedium,
+                  ),
+                ),
+                ListTile(
+                  key: const Key('drop_lock_action'),
+                  leading: Icon(
+                    drop.locked
+                        ? Icons.lock_open_rounded
+                        : Icons.lock_outline_rounded,
+                    color: theme.colorScheme.primary,
+                  ),
+                  title: Text(
+                    drop.locked
+                        ? strings.dropOpenAction
+                        : strings.dropCloseAction,
+                  ),
+                  onTap: () =>
+                      Navigator.pop(sheetContext, _DropMenuAction.toggleLock),
+                ),
+                if (ref.read(giftCapsulesEnabledProvider))
+                  ListTile(
+                    key: const Key('drop_share_as_capsule'),
+                    leading: Icon(
+                      Icons.card_giftcard_rounded,
+                      color: theme.colorScheme.primary,
+                    ),
+                    title: Text(strings.dropShareAsCapsule),
+                    onTap: () => Navigator.pop(
+                      sheetContext,
+                      _DropMenuAction.shareAsCapsule,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    if (!context.mounted) return;
+    switch (action) {
+      case _DropMenuAction.toggleLock:
+        await _setLocked(context, ref, !drop.locked);
+        break;
+      case _DropMenuAction.shareAsCapsule:
+        await _shareAsCapsule(context, ref);
+        break;
+      case null:
+        break;
     }
   }
 
@@ -229,8 +367,9 @@ class _DropContent extends ConsumerWidget {
                                 _HeroControl(
                                   dark: dark,
                                   tooltip: strings.moreOptions,
-                                  onPressed: null,
+                                  onPressed: () => _showMenu(context, ref),
                                   child: Icon(
+                                    key: const Key('drop_more_button'),
                                     Icons.more_horiz_rounded,
                                     color: dark
                                         ? Colors.white

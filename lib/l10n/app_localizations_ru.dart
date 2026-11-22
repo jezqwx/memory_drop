@@ -398,6 +398,30 @@ class AppLocalizationsRu extends AppLocalizations {
   String get moreOptions => 'Дополнительно';
 
   @override
+  String get dropCloseAction => 'Закрыть воспоминание';
+
+  @override
+  String get dropOpenAction => 'Открыть воспоминание';
+
+  @override
+  String get dropShareAsCapsule => 'Поделиться как капсулой';
+
+  @override
+  String get dropShareLockedTitle => 'Сначала открыть воспоминание?';
+
+  @override
+  String get dropShareLockedMessage =>
+      'Его содержимое скрыто. Откройте воспоминание, чтобы перенести название и текст в новую подарочную капсулу.';
+
+  @override
+  String get dropLockUpdateError =>
+      'Не удалось изменить воспоминание. Повторите попытку.';
+
+  @override
+  String get giftLocalPhotoNotShared =>
+      'Фото остаётся на этом устройстве и не будет добавлено в подарочную капсулу.';
+
+  @override
   String get dropLockedTitle => 'Это воспоминание пока закрыто';
 
   @override
@@ -641,4 +665,445 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get languageSubtitle => 'Русский / English';
+
+  @override
+  String get giftCreateAction => 'Создать капсулу';
+
+  @override
+  String get giftMyCapsules => 'Мои капсулы';
+
+  @override
+  String get giftCreateTitle => 'Создать капсулу';
+
+  @override
+  String get giftCreateSubtitle => 'Воспоминание, которое откроют позже';
+
+  @override
+  String get giftPreviewTitle => 'Название капсулы';
+
+  @override
+  String get giftPreviewHint => 'Название, которое увидит получатель';
+
+  @override
+  String get giftPreviewNotice =>
+      'Получатель может увидеть название до открытия капсулы. Секрет оставь в сообщении.';
+
+  @override
+  String get giftSecretMessage => 'Секретное сообщение';
+
+  @override
+  String get giftMessageHint =>
+      'Напиши то, что получатель прочитает в будущем…';
+
+  @override
+  String get giftOpenDate => 'Дата и время открытия';
+
+  @override
+  String get giftChooseDate => 'Выбрать дату';
+
+  @override
+  String get giftChooseTime => 'Выбрать время';
+
+  @override
+  String get giftLockNotice =>
+      'После запечатывания капсулу нельзя будет редактировать. Получатель сможет прочитать сообщение только после выбранной даты и времени.';
+
+  @override
+  String get giftSaveDraft => 'Сохранить черновик';
+
+  @override
+  String get giftSeal => 'Запечатать капсулу';
+
+  @override
+  String get giftDraftSaved => 'Черновик сохранён';
+
+  @override
+  String get giftSealedSuccess => 'Капсула запечатана';
+
+  @override
+  String get giftDraft => 'Черновик';
+
+  @override
+  String get giftSealed => 'Запечатана';
+
+  @override
+  String get giftCancelled => 'Отменена';
+
+  @override
+  String get giftEmpty => 'Подарочных капсул пока нет';
+
+  @override
+  String get giftViewList => 'Смотреть капсулы';
+
+  @override
+  String get giftEditDraft => 'Редактировать черновик';
+
+  @override
+  String get giftTitleRequired => 'Укажи название капсулы';
+
+  @override
+  String get giftMessageRequired => 'Напиши секретное сообщение';
+
+  @override
+  String get giftTitleTooLong => 'Название не должно превышать 120 символов';
+
+  @override
+  String get giftMessageTooLong =>
+      'Сообщение не должно превышать 20 000 символов';
+
+  @override
+  String get giftDateRequired => 'Выбери дату и время открытия';
+
+  @override
+  String get giftDateInvalid => 'Выбери будущую дату и время';
+
+  @override
+  String get giftNotAuthenticated => 'Войди, чтобы создать подарочную капсулу';
+
+  @override
+  String get giftPermissionDenied =>
+      'Нет доступа к капсуле или её уже нельзя редактировать.';
+
+  @override
+  String get giftOffline =>
+      'Нет соединения. Подключись к интернету и попробуй снова.';
+
+  @override
+  String get giftSaveError => 'Не удалось сохранить капсулу. Попробуй снова.';
+
+  @override
+  String get giftDetails => 'Детали капсулы';
+
+  @override
+  String get giftOpenOn => 'Откроется';
+
+  @override
+  String get giftNoSharingYet =>
+      'Выберите получателя, чтобы отправить капсулу.';
+
+  @override
+  String get giftInvitationExpired => 'Срок приглашения истёк.';
+
+  @override
+  String get giftInvitationRevoked => 'Приглашение отозвано.';
+
+  @override
+  String get giftCapsuleLocked => 'Капсула пока закрыта.';
+
+  @override
+  String get memoryDropId => 'Memory Drop ID';
+
+  @override
+  String get createMemoryDropId => 'Создать ID';
+
+  @override
+  String get yourUniqueId => 'Ваш уникальный ID';
+
+  @override
+  String get idAlreadyTaken => 'ID уже занят';
+
+  @override
+  String get idAvailable => 'ID может быть доступен';
+
+  @override
+  String get findUser => 'Найти пользователя';
+
+  @override
+  String get whoToSendMemory => 'Кому отправить воспоминание?';
+
+  @override
+  String get enterMemoryDropId => 'Введите Memory Drop ID';
+
+  @override
+  String get userNotFound => 'Пользователь не найден';
+
+  @override
+  String get selectRecipient => 'Выбрать';
+
+  @override
+  String get recipientSelected => 'Получатель выбран';
+
+  @override
+  String get copyId => 'Скопировать';
+
+  @override
+  String get copiedId => 'Скопировано';
+
+  @override
+  String get retryAction => 'Повторить';
+
+  @override
+  String get noConnection => 'Нет подключения';
+
+  @override
+  String get idSetupDescription =>
+      'Создайте уникальный ID, чтобы друзья могли находить вас и отправлять воспоминания.';
+
+  @override
+  String get idPublicNotice =>
+      'Ваш ID доступен другим пользователям Memory Drop для точного поиска.';
+
+  @override
+  String get idFormatHint =>
+      'От 3 до 20 символов. Первая — буква; затем a–z, 0–9 и _.';
+
+  @override
+  String get publicNameOptional => 'Публичное имя (необязательно)';
+
+  @override
+  String get idInvalid =>
+      'Используйте 3–20 латинских букв, цифр или _, начиная с буквы.';
+
+  @override
+  String get idReserved => 'Этот ID недоступен';
+
+  @override
+  String get idCreateFailed => 'Не удалось создать ID. Попробуйте ещё раз.';
+
+  @override
+  String get idCreated => 'Memory Drop ID создан';
+
+  @override
+  String get selectedNotSent =>
+      'Получатель выбран. Приглашение ещё не отправлено.';
+
+  @override
+  String get chooseRecipient => 'Выбрать получателя';
+
+  @override
+  String get giftSendMemory => 'Отправить воспоминание';
+
+  @override
+  String get giftSend => 'Отправить';
+
+  @override
+  String get giftCancelAction => 'Отмена';
+
+  @override
+  String get giftSendConfirmTitle => 'Отправить капсулу?';
+
+  @override
+  String giftSendConfirm(String recipient) {
+    return 'Отправить капсулу пользователю $recipient?';
+  }
+
+  @override
+  String get giftSentSuccess => 'Приглашение отправлено';
+
+  @override
+  String get giftAlreadySent => 'Приглашение этому человеку уже существует';
+
+  @override
+  String get giftCheckingInvitation => 'Проверяем приглашение…';
+
+  @override
+  String get giftReceived => 'Полученные';
+
+  @override
+  String get giftSent => 'Отправленные';
+
+  @override
+  String get giftInboxEmpty =>
+      'Здесь появятся воспоминания, которыми с вами поделятся';
+
+  @override
+  String get giftSentEmpty => 'Здесь появятся отправленные приглашения';
+
+  @override
+  String get giftFrom => 'Отправитель';
+
+  @override
+  String get giftTo => 'Получатель';
+
+  @override
+  String get giftSenderFallback => 'Пользователь Memory Drop';
+
+  @override
+  String get giftInvitationTitle => 'Вам отправили воспоминание';
+
+  @override
+  String get giftPending => 'Ожидает принятия';
+
+  @override
+  String get giftAccepted => 'Принято';
+
+  @override
+  String get giftDeclined => 'Отклонено';
+
+  @override
+  String get giftRevoked => 'Отозвано';
+
+  @override
+  String get giftAccept => 'Принять';
+
+  @override
+  String get giftDecline => 'Отклонить';
+
+  @override
+  String get giftRevoke => 'Отозвать приглашение';
+
+  @override
+  String get giftRevokeConfirm => 'Отозвать приглашение?';
+
+  @override
+  String get giftAcceptedSuccess => 'Воспоминание добавлено в полученные';
+
+  @override
+  String get giftDeclinedSuccess => 'Приглашение отклонено';
+
+  @override
+  String get giftRevokedSuccess => 'Приглашение отозвано';
+
+  @override
+  String get giftLockedUntilDate => 'Закрыта до даты открытия';
+
+  @override
+  String get giftCanOpen => 'Можно открыть';
+
+  @override
+  String get giftOpenMemory => 'Открыть воспоминание';
+
+  @override
+  String get giftWaitingMoment => 'Это воспоминание ждёт своего момента.';
+
+  @override
+  String get giftTimeHasCome => 'Время пришло!';
+
+  @override
+  String get giftCheckingAccess => 'Проверяем доступ…';
+
+  @override
+  String get giftMemoryOpened => 'Воспоминание открыто';
+
+  @override
+  String get giftReturnReceived => 'Назад в «Полученные»';
+
+  @override
+  String get giftCreatedOn => 'Создано';
+
+  @override
+  String get giftOfflineOpening =>
+      'Для открытия воспоминания нужно подключение к интернету.';
+
+  @override
+  String get giftInvitationMissing => 'Это приглашение больше недоступно.';
+
+  @override
+  String giftCountdownDaysHours(int days, int hours) {
+    return 'Откроется через $days дн. $hours ч';
+  }
+
+  @override
+  String giftCountdownHoursMinutes(int hours, int minutes) {
+    return 'Откроется через $hours ч $minutes мин';
+  }
+
+  @override
+  String giftCountdownMinutesSeconds(int minutes, int seconds) {
+    return 'Откроется через $minutes мин $seconds сек';
+  }
+
+  @override
+  String get giftOpeningCondition => 'Откроется в указанную дату';
+
+  @override
+  String get giftInvitationStatus => 'Статус приглашения';
+
+  @override
+  String get giftShareCapsule => 'Поделиться капсулой';
+
+  @override
+  String get giftShareTitle => 'Поделиться воспоминанием';
+
+  @override
+  String get giftShareDescription =>
+      'Отправьте приглашение человеку, для которого вы создали капсулу.';
+
+  @override
+  String get giftViaAccount => 'Через Memory Drop ID';
+
+  @override
+  String get giftViaLinkCode => 'Через ссылку или код';
+
+  @override
+  String get giftCreateInvitation => 'Создать приглашение';
+
+  @override
+  String get giftCopyCode => 'Скопировать код';
+
+  @override
+  String get giftCopyLink => 'Скопировать ссылку';
+
+  @override
+  String get giftShareLinkAction => 'Поделиться ссылкой';
+
+  @override
+  String get giftShareAction => 'Поделиться';
+
+  @override
+  String get giftClaimMemory => 'Получить воспоминание';
+
+  @override
+  String get giftPasteCode => 'Вставьте код приглашения';
+
+  @override
+  String get giftContinue => 'Продолжить';
+
+  @override
+  String get giftPaste => 'Вставить';
+
+  @override
+  String get giftClear => 'Очистить';
+
+  @override
+  String get giftReceiveCapsule => 'Получить капсулу';
+
+  @override
+  String get giftClaimConfirm => 'Получить и принять эту капсулу?';
+
+  @override
+  String get giftLinkNotice =>
+      'Первый, у кого есть этот неадресный код, может забрать приглашение. Отправляйте его только нужному человеку.';
+
+  @override
+  String get giftLinkUnavailable =>
+      'HTTPS-ссылки пока не настроены. Отправьте код и попросите получателя вставить его в Memory Drop.';
+
+  @override
+  String get giftCopied => 'Скопировано';
+
+  @override
+  String get giftCodeInvalid => 'Приглашение недействительно.';
+
+  @override
+  String get giftAlreadyClaimed => 'Это приглашение уже использовано.';
+
+  @override
+  String get giftLinkChannel => 'Через код';
+
+  @override
+  String get giftRevokeLink => 'Отозвать ссылку';
+
+  @override
+  String get giftShareInstructions =>
+      'Откройте Memory Drop → Мои воспоминания → Получить воспоминание и вставьте код:';
+
+  @override
+  String get giftTokenExpires => 'Срок действия кода';
+
+  @override
+  String get giftClaimedSuccess => 'Воспоминание добавлено в полученные';
+
+  @override
+  String get giftPreview => 'Предпросмотр приглашения';
+
+  @override
+  String get giftClaimManualHint => 'Вставьте полный код из 32 символов.';
+
+  @override
+  String get giftShareFailed =>
+      'Не удалось открыть меню отправки. Скопируйте код.';
+
+  @override
+  String get giftAwaitingClaim => 'Ожидает получателя';
 }

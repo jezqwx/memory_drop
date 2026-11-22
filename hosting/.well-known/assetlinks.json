@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.gulsezim.memorydrop",
+      "sha256_cert_fingerprints": [
+        "D5:F2:BF:79:97:AE:7D:D9:15:3C:18:85:04:A9:77:1E:AC:D7:40:3E:6D:FB:DA:09:87:4D:36:3E:79:1F:6D:C5",
+        "14:34:58:AB:0D:3B:96:0B:3D:47:37:A4:AC:32:9E:D7:7E:B8:A0:95:04:56:43:0C:0F:75:85:BE:FB:A5:44:7B"
+      ]
+    }
+  }
+]

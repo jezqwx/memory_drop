@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:flutter/services.dart';
 
+import '../../core/config/gift_capsules_feature.dart';
 import '../../domain/entities/memory_drop.dart';
 import '../../l10n/app_localizations.dart';
 import '../providers/auth_provider.dart';
 import '../providers/drop_providers.dart';
+import '../providers/gift_capsule_providers.dart';
 import '../providers/settings_providers.dart';
 import '../widgets/adaptive_content.dart';
 import '../widgets/auth_error_message.dart';
@@ -79,6 +82,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     const SizedBox(height: 21),
                     _ProfileStats(dropsState: dropsState),
                     const SizedBox(height: 19),
+                    if (uid != null &&
+                        ref.watch(giftCapsulesEnabledProvider)) ...[
+                      _MemoryDropIdSection(uid: uid),
+                      const SizedBox(height: 19),
+                    ],
                     _SettingsGroup(
                       language: language == 'en'
                           ? strings.english
@@ -115,6 +123,102 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   ],
                 ),
               ),
+      ),
+    );
+  }
+}
+
+class _MemoryDropIdSection extends ConsumerWidget {
+  const _MemoryDropIdSection({required this.uid});
+  final String uid;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final strings = AppLocalizations.of(context)!;
+    final profile = ref.watch(ownPublicProfileProvider(uid));
+    final scheme = Theme.of(context).colorScheme;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              strings.memoryDropId,
+              style: Theme.of(context).textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 10),
+            profile.when(
+              loading: () => const LinearProgressIndicator(),
+              error: (_, _) => Row(
+                children: [
+                  Expanded(child: Text(strings.noConnection)),
+                  TextButton(
+                    onPressed: () =>
+                        ref.invalidate(ownPublicProfileProvider(uid)),
+                    child: Text(strings.retryAction),
+                  ),
+                ],
+              ),
+              data: (value) => value == null
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          strings.idSetupDescription,
+                          style: TextStyle(color: scheme.onSurfaceVariant),
+                        ),
+                        const SizedBox(height: 12),
+                        OutlinedButton.icon(
+                          key: const Key('profile_create_memory_drop_id'),
+                          onPressed: () =>
+                              context.push('/profile/memory-drop-id'),
+                          icon: const Icon(Icons.alternate_email_rounded),
+                          label: Text(strings.createMemoryDropId),
+                        ),
+                      ],
+                    )
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                '@${value.handle}',
+                                style: Theme.of(context).textTheme.titleLarge,
+                              ),
+                            ),
+                            IconButton(
+                              key: const Key('profile_copy_memory_drop_id'),
+                              tooltip: strings.copyId,
+                              onPressed: () async {
+                                await Clipboard.setData(
+                                  ClipboardData(text: '@${value.handle}'),
+                                );
+                                if (context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(content: Text(strings.copiedId)),
+                                  );
+                                }
+                              },
+                              icon: const Icon(Icons.copy_rounded),
+                            ),
+                          ],
+                        ),
+                        Text(
+                          strings.idPublicNotice,
+                          style: TextStyle(
+                            color: scheme.onSurfaceVariant,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                    ),
+            ),
+          ],
+        ),
       ),
     );
   }
