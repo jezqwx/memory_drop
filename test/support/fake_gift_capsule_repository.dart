@@ -27,6 +27,7 @@ class FakeGiftCapsuleRepository implements GiftCapsuleRepository {
       profiles.values.where((profile) => profile.uid == uid).firstOrNull;
 
   final invitations = <String, GiftInvitation>{};
+  final photoPaths = <String, String?>{};
 
   String _invitationKey(String capsuleId, String recipientUid) =>
       '$capsuleId/$recipientUid';
@@ -396,6 +397,7 @@ class FakeGiftCapsuleRepository implements GiftCapsuleRepository {
       capsuleId: capsuleId,
       message: messages[capsuleId]!,
       createdAt: DateTime.now().toUtc(),
+      photoPath: photoPaths[capsuleId],
     );
   }
 

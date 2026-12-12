@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -485,138 +486,405 @@ class _OpeningCardState extends ConsumerState<_OpeningCard>
         : const Duration(milliseconds: 550);
     final opened = _phase == _OpeningPhase.opened && _content != null;
     final available = _phase == _OpeningPhase.available;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Card(
-          child: Padding(
+    return AnimatedSize(
+      duration: duration,
+      curve: Curves.easeOutCubic,
+      alignment: Alignment.topCenter,
+      child: AnimatedSwitcher(
+        duration: duration,
+        switchInCurve: Curves.easeOutCubic,
+        switchOutCurve: Curves.easeInCubic,
+        transitionBuilder: (child, animation) {
+          final curved = CurvedAnimation(
+            parent: animation,
+            curve: Curves.easeOutCubic,
+          );
+          return FadeTransition(
+            opacity: curved,
+            child: SlideTransition(
+              position: Tween<Offset>(
+                begin: const Offset(0, 0.045),
+                end: Offset.zero,
+              ).animate(curved),
+              child: ScaleTransition(
+                scale: Tween<double>(begin: 0.97, end: 1).animate(curved),
+                child: child,
+              ),
+            ),
+          );
+        },
+        child: opened
+            ? _OpenedMemoryCard(
+                key: const ValueKey('gift_opened_card'),
+                capsule: widget.capsule,
+                content: _content!,
+                sender: widget.sender,
+                created: created,
+                openDate: date,
+              )
+            : Column(
+                key: ValueKey('gift_opening_phase_${_phase.name}'),
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(22),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(
+                            available
+                                ? Icons.card_giftcard_rounded
+                                : Icons.lock_outline_rounded,
+                            key: const Key('gift_opening_icon'),
+                            color: scheme.secondary,
+                            size: 36,
+                          ),
+                          const SizedBox(height: 14),
+                          Text(
+                            widget.capsule.previewTitle,
+                            style: theme.textTheme.headlineSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          Text('${strings.giftFrom}: ${widget.sender}'),
+                          const SizedBox(height: 6),
+                          Text('${strings.giftOpenOn}: $date'),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(22),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (_phase == _OpeningPhase.locked) ...[
+                            Text(
+                              strings.giftLockedUntilDate,
+                              style: theme.textTheme.titleMedium,
+                            ),
+                            const SizedBox(height: 8),
+                            Text(strings.giftWaitingMoment),
+                            const SizedBox(height: 12),
+                            Text(
+                              _countdown(strings),
+                              key: const Key('gift_countdown'),
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                color: scheme.secondary,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ] else if (available) ...[
+                            Text(
+                              strings.giftTimeHasCome,
+                              style: theme.textTheme.titleMedium,
+                            ),
+                            const SizedBox(height: 12),
+                            FilledButton.icon(
+                              key: const Key('gift_open_received'),
+                              onPressed: _open,
+                              icon: const Icon(Icons.lock_open_rounded),
+                              label: Text(strings.giftOpenMemory),
+                            ),
+                          ] else if (_phase == _OpeningPhase.checking ||
+                              _phase == _OpeningPhase.opening) ...[
+                            const Center(child: CircularProgressIndicator()),
+                            const SizedBox(height: 10),
+                            Text(
+                              strings.giftCheckingAccess,
+                              textAlign: TextAlign.center,
+                            ),
+                          ] else ...[
+                            Text(switch (_phase) {
+                              _OpeningPhase.offline =>
+                                strings.giftOfflineOpening,
+                              _OpeningPhase.revoked =>
+                                strings.giftInvitationRevoked,
+                              _OpeningPhase.notFound =>
+                                strings.giftInvitationMissing,
+                              _OpeningPhase.permissionDenied =>
+                                strings.giftPermissionDenied,
+                              _ => strings.giftSaveError,
+                            }),
+                            const SizedBox(height: 10),
+                            TextButton(
+                              key: const Key('gift_retry_opening'),
+                              onPressed: _probe,
+                              child: Text(strings.retryAction),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+      ),
+    );
+  }
+}
+
+class _OpenedMemoryCard extends StatelessWidget {
+  const _OpenedMemoryCard({
+    super.key,
+    required this.capsule,
+    required this.content,
+    required this.sender,
+    required this.created,
+    required this.openDate,
+  });
+
+  final GiftCapsule capsule;
+  final GiftCapsuleContent content;
+  final String sender;
+  final String created;
+  final String openDate;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final image = _giftImageProvider(content.photoPath);
+    return Card(
+      key: const Key('gift_opened_memory_card'),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (image != null)
+            GestureDetector(
+              key: const Key('gift_opened_image'),
+              onTap: () => Navigator.of(context, rootNavigator: true).push(
+                PageRouteBuilder<void>(
+                  opaque: false,
+                  pageBuilder: (_, animation, secondaryAnimation) =>
+                      _GiftImageViewer(
+                        image: image,
+                        heroTag: 'gift-memory-image-${capsule.id}',
+                      ),
+                  transitionsBuilder: (
+                    _,
+                    animation,
+                    secondaryAnimation,
+                    child,
+                  ) => FadeTransition(opacity: animation, child: child),
+                ),
+              ),
+              child: Hero(
+                tag: 'gift-memory-image-${capsule.id}',
+                child: SizedBox(
+                  height: 260,
+                  child: _GiftContentImage(image: image, fit: BoxFit.cover),
+                ),
+              ),
+            )
+          else
+            Container(
+              height: 150,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [scheme.primary, scheme.secondary, scheme.tertiary],
+                ),
+              ),
+              child: const Center(
+                child: Icon(
+                  Icons.auto_awesome_rounded,
+                  color: Colors.white,
+                  size: 48,
+                ),
+              ),
+            ),
+          Padding(
             padding: const EdgeInsets.all(22),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Icon(
-                  opened || available
-                      ? Icons.card_giftcard_rounded
-                      : Icons.lock_outline_rounded,
-                  key: const Key('gift_opening_icon'),
-                  color: scheme.secondary,
-                  size: 36,
+                Row(
+                  children: [
+                    Icon(
+                      Icons.lock_open_rounded,
+                      color: scheme.secondary,
+                      size: 20,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        strings.giftMemoryOpened,
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          color: scheme.secondary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 14),
                 Text(
-                  widget.capsule.previewTitle,
+                  capsule.previewTitle,
                   style: theme.textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
-                const SizedBox(height: 12),
-                Text('${strings.giftFrom}: ${widget.sender}'),
                 const SizedBox(height: 6),
-                Text('${strings.giftOpenOn}: $date'),
+                Text(
+                  '${strings.giftFrom}: $sender',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 20),
+                SelectableText(
+                  content.message,
+                  key: const Key('gift_opened_message'),
+                  style: theme.textTheme.bodyLarge?.copyWith(height: 1.55),
+                ),
+                const SizedBox(height: 22),
+                Divider(color: scheme.outlineVariant),
+                const SizedBox(height: 12),
+                _MemoryDateRow(
+                  icon: Icons.edit_calendar_outlined,
+                  text: '${strings.giftCreatedOn}: $created',
+                ),
+                const SizedBox(height: 8),
+                _MemoryDateRow(
+                  icon: Icons.event_available_outlined,
+                  text: '${strings.giftOpenOn}: $openDate',
+                ),
+                const SizedBox(height: 20),
+                OutlinedButton.icon(
+                  key: const Key('gift_return_received'),
+                  onPressed: () => context.go('/gift-capsules/inbox'),
+                  icon: const Icon(Icons.arrow_back_rounded),
+                  label: Text(strings.giftReturnReceived),
+                ),
               ],
             ),
           ),
-        ),
-        const SizedBox(height: 14),
-        AnimatedSwitcher(
-          duration: duration,
-          transitionBuilder: (child, animation) => FadeTransition(
-            opacity: animation,
-            child: ScaleTransition(
-              scale: Tween<double>(begin: 0.98, end: 1).animate(animation),
-              child: child,
-            ),
-          ),
-          child: Card(
-            key: ValueKey(_phase),
-            child: Padding(
-              padding: const EdgeInsets.all(22),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (_phase == _OpeningPhase.locked) ...[
-                    Text(
-                      strings.giftLockedUntilDate,
-                      style: theme.textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(strings.giftWaitingMoment),
-                    const SizedBox(height: 12),
-                    Text(
-                      _countdown(strings),
-                      key: const Key('gift_countdown'),
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        color: scheme.secondary,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ] else if (available) ...[
-                    Text(
-                      strings.giftTimeHasCome,
-                      style: theme.textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: 12),
-                    FilledButton.icon(
-                      key: const Key('gift_open_received'),
-                      onPressed: _open,
-                      icon: const Icon(Icons.lock_open_rounded),
-                      label: Text(strings.giftOpenMemory),
-                    ),
-                  ] else if (opened) ...[
-                    Text(
-                      strings.giftMemoryOpened,
-                      style: theme.textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: 16),
-                    SelectableText(
-                      _content!.message,
-                      key: const Key('gift_opened_message'),
-                      style: theme.textTheme.bodyLarge,
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      '${strings.giftCreatedOn}: $created',
-                      style: theme.textTheme.bodySmall,
-                    ),
-                    Text(
-                      '${strings.giftOpenOn}: $date',
-                      style: theme.textTheme.bodySmall,
-                    ),
-                    const SizedBox(height: 14),
-                    OutlinedButton(
-                      onPressed: () => context.go('/gift-capsules/inbox'),
-                      child: Text(strings.giftReturnReceived),
-                    ),
-                  ] else if (_phase == _OpeningPhase.checking ||
-                      _phase == _OpeningPhase.opening) ...[
-                    const Center(child: CircularProgressIndicator()),
-                    const SizedBox(height: 10),
-                    Text(
-                      strings.giftCheckingAccess,
-                      textAlign: TextAlign.center,
-                    ),
-                  ] else ...[
-                    Text(switch (_phase) {
-                      _OpeningPhase.offline => strings.giftOfflineOpening,
-                      _OpeningPhase.revoked => strings.giftInvitationRevoked,
-                      _OpeningPhase.notFound => strings.giftInvitationMissing,
-                      _OpeningPhase.permissionDenied =>
-                        strings.giftPermissionDenied,
-                      _ => strings.giftSaveError,
-                    }),
-                    const SizedBox(height: 10),
-                    TextButton(
-                      key: const Key('gift_retry_opening'),
-                      onPressed: _probe,
-                      child: Text(strings.retryAction),
-                    ),
-                  ],
-                ],
-              ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MemoryDateRow extends StatelessWidget {
+  const _MemoryDateRow({required this.icon, required this.text});
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 18, color: theme.colorScheme.secondary),
+        const SizedBox(width: 9),
+        Expanded(
+          child: Text(
+            text,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
         ),
       ],
     );
   }
+}
+
+ImageProvider<Object>? _giftImageProvider(String? path) {
+  final value = path?.trim();
+  if (value == null || value.isEmpty) return null;
+  if (value.startsWith('assets/')) return AssetImage(value);
+  if (value.startsWith('data:image/')) {
+    final separator = value.indexOf(',');
+    if (separator < 0 || !value.substring(0, separator).contains(';base64')) {
+      return null;
+    }
+    try {
+      return MemoryImage(base64Decode(value.substring(separator + 1)));
+    } on FormatException {
+      return null;
+    }
+  }
+  final uri = Uri.tryParse(value);
+  if (uri != null && (uri.scheme == 'https' || uri.scheme == 'http')) {
+    return NetworkImage(value);
+  }
+  return null;
+}
+
+class _GiftContentImage extends StatelessWidget {
+  const _GiftContentImage({required this.image, required this.fit});
+
+  final ImageProvider<Object> image;
+  final BoxFit fit;
+
+  @override
+  Widget build(BuildContext context) => Image(
+    image: image,
+    fit: fit,
+    width: double.infinity,
+    errorBuilder: (context, error, stackTrace) => ColoredBox(
+      color: Theme.of(context).colorScheme.surfaceContainerHigh,
+      child: Center(
+        child: Icon(
+          Icons.broken_image_outlined,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+          size: 42,
+        ),
+      ),
+    ),
+  );
+}
+
+class _GiftImageViewer extends StatelessWidget {
+  const _GiftImageViewer({required this.image, required this.heroTag});
+
+  final ImageProvider<Object> image;
+  final String heroTag;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: Colors.black.withValues(alpha: 0.96),
+    body: Stack(
+      children: [
+        GestureDetector(
+          key: const Key('gift_fullscreen_image_close_area'),
+          onTap: () => Navigator.of(context).pop(),
+          child: Center(
+            child: Hero(
+              tag: heroTag,
+              child: InteractiveViewer(
+                minScale: 1,
+                maxScale: 5,
+                child: SizedBox.expand(
+                  child: _GiftContentImage(image: image, fit: BoxFit.contain),
+                ),
+              ),
+            ),
+          ),
+        ),
+        SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: IconButton.filledTonal(
+              key: const Key('gift_fullscreen_image_close'),
+              tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+              onPressed: () => Navigator.of(context).pop(),
+              icon: const Icon(Icons.close_rounded),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 }

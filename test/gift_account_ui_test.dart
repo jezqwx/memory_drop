@@ -666,6 +666,39 @@ void main() {
     expect(find.text('SECRET MESSAGE'), findsNothing);
   });
 
+  testWidgets('opened memory shows its image in a fullscreen viewer', (
+    tester,
+  ) async {
+    final now = DateTime.now().toUtc().add(const Duration(days: 2));
+    final (_, router, auth, gifts) = await _pump(tester, clock: () => now);
+    gifts.photoPaths['gift-1'] = 'assets/images/welcome_light.png';
+    await gifts.sendToAccount(capsuleId: 'gift-1', recipientUid: 'user-b');
+    gifts.currentUid = 'user-b';
+    auth.setUser('b@example.com', uid: 'user-b');
+    await gifts.acceptInvitation(
+      capsuleId: 'gift-1',
+      invitationId: 'gift-1_user-b',
+    );
+    gifts.accessAllowed = true;
+    router.go('/gift-capsules/inbox/gift-1_user-b');
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('gift_open_received')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('gift_opened_memory_card')), findsOneWidget);
+    expect(find.byKey(const Key('gift_opened_image')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('gift_opened_image')));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const Key('gift_fullscreen_image_close')),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(const Key('gift_fullscreen_image_close')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('gift_opened_memory_card')), findsOneWidget);
+  });
+
   testWidgets('resume queues one fresh access check while a check is running', (
     tester,
   ) async {
